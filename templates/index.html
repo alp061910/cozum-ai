@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Harezmi X • Akıllı Matematik & Geometri Koçu</title>
-    <link rel="stylesheet" href="https://jsdelivr.net">
+        <link rel="stylesheet" href="https://jsdelivr.net">
     <script defer src="https://jsdelivr.net"></script>
+    <script defer src="https://jsdelivr.net" onload="formulleriCiz()"></script>
     <script defer src="https://jsdelivr.net" onload="formulleriCiz()"></script>
     <style>
         :root {
@@ -153,6 +153,16 @@
 
 <script>
 // Arayüz Elemanlarını Oluştur
+const sPanel = document.getElementById('soruPanel');
+if (sPanel) {
+    sPanel.innerHTML = 
+        '<form id="soruForm" method="POST" enctype="multipart/form-data">' +
+            '<textarea name="soru" class="f-control" style="height:85px;resize:vertical;font-size:15px;" placeholder="Denklemi yaz veya aşağıdan test kitabının fotoğrafını çek..."></textarea>' +
+            '<label class="cam-btn" for="resimInput"><span id="durumYazisi">📐 Soru Fotoğrafı Çek / Galeriden Seç</span></label>' +
+            '<div id="medyaKonteyner"></div>' +
+            '<button type="submit" id="gonderBtn" class="submit-btn">⚡ Hızlı Analiz Et ve Çöz</button>' +
+        '</form>';
+}
 const medyaKonteyner = document.getElementById('medyaKonteyner');
 const resimInput = document.createElement('input');
 resimInput.type = 'file';
