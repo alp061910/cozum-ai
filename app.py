@@ -11,6 +11,9 @@ app.config['MAX_CONTENT_LENGTH'] = 25 * 1024 * 1024
 API_KEY = os.environ.get("GROQ_API_KEY")
 client = Groq(api_key=API_KEY)
 
+HIZLI_METIN_MODELI = "llama-3.3-70b-versatile"
+HIZLI_GORSEL_MODELI = "meta-llama/llama-4-scout-17b-16e-instruct"
+
 SISTEM_TALIMATI = """
 Sen Türkiye'deki YKS ve LGS müfredatına hakim uzman bir Matematik ve Geometri koçusun.
 KURALLAR:
@@ -45,8 +48,10 @@ def index():
                 if resim_var:
                     ek_not = f" (Not: {soru_metni})" if soru_metni else ""
                     metin = SISTEM_TALIMATI + "\n\nGörseldeki matematik/geometri sorusunu çöz." + ek_not
+                    secilen_model = HIZLI_GORSEL_MODELI
                 else:
                     metin = SISTEM_TALIMATI + "\n\nSoru: " + soru_metni
+                    secilen_model = HIZLI_METIN_MODELI
 
                 icerik = [{"type": "text", "text": metin}]
 
@@ -60,10 +65,10 @@ def index():
                     })
 
                 response = client.chat.completions.create(
-                    model="qwen/qwen3.8-27b",
+                    model=secilen_model,
                     messages=[{"role": "user", "content": icerik}],
                     temperature=0.1,
-                    max_tokens=900
+                    max_tokens=650
                 )
                 cevap = response.choices[0].message.content.replace("**", "").replace("###", "")
 
@@ -80,10 +85,10 @@ def ikiz_soru():
         prompt = f"Asla ** veya # kullanma. Matematiksel ifadeleri $...$ içinde yaz. Aşağıdaki matematik sorusunun kazanımına birebir uygun, sayıları değiştirilmiş 1 adet YENİ (ikiz) soru yaz ve en altına kısa çözümünü ekle:\n\n{onceki_cozum}"
         
         response = client.chat.completions.create(
-            model="qwen/qwen3.8-27b",
+            model=HIZLI_METIN_MODELI,
             messages=[{"role": "user", "content": prompt}],
             temperature=0.3,
-            max_tokens=700
+            max_tokens=600
         )
         ikiz_metin = response.choices[0].message.content.replace("**", "").replace("###", "")
         return jsonify({"ikiz": ikiz_metin})
@@ -114,10 +119,10 @@ def calisma_programi():
         """
 
         response = client.chat.completions.create(
-            model="qwen/qwen3.8-27b",
+            model=HIZLI_METIN_MODELI,
             messages=[{"role": "user", "content": prompt}],
             temperature=0.4,
-            max_tokens=1100
+            max_tokens=950
         )
         program_metin = response.choices[0].message.content.replace("**", "").replace("###", "")
         return jsonify({"program": program_metin})
@@ -137,14 +142,12 @@ def video_analiz():
 
         try:
             transkript_listesi = YouTubeTranscriptApi.get_transcript(video_id, languages=['tr', 'en'])
-            ham_metin = " ".join([parca['text'] for parca in transkript_listesi])
-            # Token sınırını aşmamak için ilk 12.000 karakteri al
-            ham_metin = ham_metin[:12000]
+            ham_metin = " ".join([parca['text'] for parca in transkript_listesi])[:10000]
         except Exception:
             return jsonify({"hata": "Bu videonun altyazısı/metin dökümü kapalı olduğu için analiz edilemedi. Lütfen altyazısı açık bir ders videosu deneyin."}), 400
 
         if tip == "soru":
-            gorev = "Bu ders videosunun içeriğine ve anlatılan kurallara dayanarak öğrenciyi test edecek 3 adet sınav tarzı (YKS/LGS) çoktan seçmeli veya açık uçlu matematik sorusu üret ve en alta kısa çözümlerini ekle."
+            gorev = "Bu ders videosunun içeriğine ve anlatılan kurallara dayanarak öğrenciyi test edecek 3 adet sınav tarzı (YKS/LGS) matematik sorusu üret ve en alta kısa çözümlerini ekle."
         else:
             gorev = """Bu ders videosunu analiz et ve şu 3 başlıkta özetle:
             1. 📌 KONUNUN ÖZÜ: Videoda anlatılan ana mantık nedir?
@@ -163,10 +166,10 @@ def video_analiz():
         """
 
         response = client.chat.completions.create(
-            model="qwen/qwen3.8-27b",
+            model=HIZLI_METIN_MODELI,
             messages=[{"role": "user", "content": prompt}],
             temperature=0.2,
-            max_tokens=1100
+            max_tokens=950
         )
         analiz_metin = response.choices[0].message.content.replace("**", "").replace("###", "")
         return jsonify({"analiz": analiz_metin})
