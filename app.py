@@ -1,7 +1,9 @@
 import os
+import re
 import base64
 from flask import Flask, render_template, request, jsonify
 from groq import Groq
+from youtube_transcript_api import YouTubeTranscriptApi
 
 app = Flask(__name__)
 app.config['MAX_CONTENT_LENGTH'] = 25 * 1024 * 1024
@@ -21,6 +23,10 @@ KURALLAR:
 2. ⚠️ DİKKAT TUZAĞI: Bu soru tipinde öğrencilerin en sık yaptığı işlem/mantık hatasını 1 cümleyle uyar.
 3. ✅ ADIM ADIM ÇÖZÜM: En pratik sınav taktiğiyle kısa adımlarla çöz ve en sona "Cevap: [Sonuç]" yaz.
 """
+
+def youtube_id_bul(url):
+    eslesme = re.search(r"(?:v=|\/|youtu\.be\/)([0-9A-Za-z_-]{11})", url)
+    return eslesme.group(1) if eslesme else None
 
 @app.route("/", methods=["GET", "POST"])
 def index():
@@ -83,6 +89,89 @@ def ikiz_soru():
         return jsonify({"ikiz": ikiz_metin})
     except Exception as e:
         return jsonify({"hata": str(e)}), 500
+
+@app.route("/calisma-programi", methods=["POST"])
+def calisma_programi():
+    try:
+        veri = request.get_json()
+        sinav = veri.get("sinav", "TYT Matematik")
+        saat = veri.get("saat", "2.5 Saat")
+        konular = veri.get("konular", "").strip() or "Genel tekrar ve net artırma"
+
+        prompt = f"""
+        Sen uzman bir YKS ve LGS Matematik eğitim koçusun.
+        Öğrenci Bilgileri:
+        - Hedef Sınav: {sinav}
+        - Günlük Ayırabileceği Süre: {saat}
+        - Mevcut Durum & Eksikler: {konular}
+
+        KURALLAR:
+        - Asla Markdown yıldızı (**) veya (#) kullanma.
+        - Pazartesi'den Pazar'a 7 günlük uygulanabilir, net artırıcı bir çalışma programı hazırla.
+        - Her gün için hangi konuya çalışacağını, kaç dakika konu/video izleyeceğini ve kaç soru çözeceğini net yaz.
+        - Pazar gününü mutlaka haftalık tekrar ve deneme analizine ayır.
+        - En alta öğrencinin netlerini hızla yükseltecek 2 kısa koçluk tavsiyesi ekle.
+        """
+
+        response = client.chat.completions.create(
+            model="qwen/qwen3.8-27b",
+            messages=[{"role": "user", "content": prompt}],
+            temperature=0.4,
+            max_tokens=1100
+        )
+        program_metin = response.choices[0].message.content.replace("**", "").replace("###", "")
+        return jsonify({"program": program_metin})
+    except Exception as e:
+        return jsonify({"hata": f"Program oluşturulamadı: {str(e)}"}), 500
+
+@app.route("/video-analiz", methods=["POST"])
+def video_analiz():
+    try:
+        veri = request.get_json()
+        url = veri.get("url", "").strip()
+        tip = veri.get("tip", "ozet")
+
+        video_id = youtube_id_bul(url)
+        if not video_id:
+            return jsonify({"hata": "Geçerli bir YouTube video linki bulunamadı."}), 400
+
+        try:
+            transkript_listesi = YouTubeTranscriptApi.get_transcript(video_id, languages=['tr', 'en'])
+            ham_metin = " ".join([parca['text'] for parca in transkript_listesi])
+            # Token sınırını aşmamak için ilk 12.000 karakteri al
+            ham_metin = ham_metin[:12000]
+        except Exception:
+            return jsonify({"hata": "Bu videonun altyazısı/metin dökümü kapalı olduğu için analiz edilemedi. Lütfen altyazısı açık bir ders videosu deneyin."}), 400
+
+        if tip == "soru":
+            gorev = "Bu ders videosunun içeriğine ve anlatılan kurallara dayanarak öğrenciyi test edecek 3 adet sınav tarzı (YKS/LGS) çoktan seçmeli veya açık uçlu matematik sorusu üret ve en alta kısa çözümlerini ekle."
+        else:
+            gorev = """Bu ders videosunu analiz et ve şu 3 başlıkta özetle:
+            1. 📌 KONUNUN ÖZÜ: Videoda anlatılan ana mantık nedir?
+            2. 📐 KRİTİK FORMÜLLER VE KURALLAR: Videoda geçen tüm formülleri ($...$ formatında) listele.
+            3. 🎯 SINAV TÜYOLARI: Hocanın vurguladığı soru tipleri ve dikkat edilmesi gereken tuzaklar."""
+
+        prompt = f"""
+        Sen uzman bir Matematik ve Geometri öğretmenisin.
+        KURALLAR:
+        - Asla Markdown yıldızı (**) veya (#) kullanma.
+        - Matematiksel ifadeleri LaTeX formatında ($...$) yaz.
+        - Görev: {gorev}
+
+        Video Metin Dökümü:
+        {ham_metin}
+        """
+
+        response = client.chat.completions.create(
+            model="qwen/qwen3.8-27b",
+            messages=[{"role": "user", "content": prompt}],
+            temperature=0.2,
+            max_tokens=1100
+        )
+        analiz_metin = response.choices[0].message.content.replace("**", "").replace("###", "")
+        return jsonify({"analiz": analiz_metin})
+    except Exception as e:
+        return jsonify({"hata": f"Video analizi sırasında hata: {str(e)}"}), 500
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)
