@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <title>ÇözümAI - Akıllı Sınav Koçu</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 15px; }
+        .app { max-width: 500px; margin: auto; }
+        h1 { text-align: center; color: #38bdf8; margin: 10px 0 5px; font-size: 26px; }
+        .tag { text-align: center; font-size: 13px; color: #94a3b8; margin-bottom: 20px; }
+        textarea { width: 100%; height: 90px; background: #1e293b; color: white; border: 1px solid #334155; border-radius: 12px; padding: 12px; box-sizing: border-box; font-size: 15px; }
+        .cam-btn { display: block; background: #1e293b; border: 2px dashed #38bdf8; color: #38bdf8; text-align: center; padding: 15px; border-radius: 12px; margin: 12px 0; font-weight: bold; cursor: pointer; }
+        input[type="file"] { display: none; }
+        .submit-btn { width: 100%; padding: 15px; background: #0284c7; color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; }
+        .card { background: #1e293b; padding: 18px; border-radius: 12px; margin-top: 20px; line-height: 1.6; white-space: pre-wrap; border-left: 4px solid #38bdf8; }
+        .twin-btn { width: 100%; padding: 12px; background: #10b981; color: #064e3b; border: none; border-radius: 10px; font-weight: bold; margin-top: 12px; cursor: pointer; font-size: 15px; }
+        .error { background: #7f1d1d; padding: 12px; border-radius: 10px; margin-top: 15px; }
+    </style>
+</head>
+<body>
+<div class="app">
+    <h1>ÇözümAI</h1>
+    <div class="tag">İpucu • Tuzak Analizi • İkiz Soru Üretici</div>
+
+    <form method="POST" enctype="multipart/form-data">
+        <textarea name="soru" placeholder="Soruyu yaz veya aşağıdan kamerayla çek...">{{ son_soru }}</textarea>
+        
+        <label class="cam-btn">
+            📸 Kamera ile Soru Çek / Galeri
+            <input type="file" name="resim" accept="image/*" capture="environment" onchange="this.parentElement.innerText='✅ Fotoğraf Seçildi'">
+        </label>
+
+        <button type="submit" class="submit-btn">Analiz Et ve Çöz</button>
+    </form>
+
+    {% if hata %}<div class="error">{{ hata }}</div>{% endif %}
+
+    {% if cevap %}
+        <div class="card" id="cozumMetni">{{ cevap }}</div>
+        <button class="twin-btn" onclick="benzerUret()">🔄 Bu Sorunun İkizini Üret (Kendini Dene)</button>
+        <div class="card" id="ikizKutu" style="display:none; border-color:#10b981;"></div>
+    {% endif %}
+</div>
+
+<script>
+async function benzerUret() {
+    const kutu = document.getElementById("ikizKutu");
+    const cozum = document.getElementById("cozumMetni").innerText;
+    kutu.style.display = "block";
+    kutu.innerText = "⏳ Aynı kazanımdan yeni soru hazırlanıyor...";
+    
+    const res = await fetch("/benzer-soru", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({cozum: cozum})
+    });
+    const data = await res.json();
+    kutu.innerText = data.yeni_soru;
+}
+</script>
+</body>
+</html>
