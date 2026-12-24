@@ -8,309 +8,145 @@
     <script defer src="https://jsdelivr.net"></script>
     <script defer src="https://jsdelivr.net" onload="formulleriCiz()"></script>
     <style>
-        :root {
-            --bg-dark: #090d16;
-            --card-bg: #111827;
-            --accent: #3b82f6;
-            --accent-glow: rgba(59, 130, 246, 0.25);
-            --emerald: #10b981;
-            --text-main: #f3f4f6;
-            --text-muted: #9ca3af;
-            --border: #1f2937;
-        }
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background-color: var(--bg-dark);
-            background-image: 
-                linear-gradient(to right, rgba(59, 130, 246, 0.06) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(59, 130, 246, 0.06) 1px, transparent 1px);
-            background-size: 28px 28px;
-            color: var(--text-main);
-            margin: 0;
-            padding: 20px 16px;
-            min-height: 100vh;
-            position: relative;
-            overflow-x: hidden;
-        }
-        .math-bg-elements { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
-        .math-item { position: absolute; color: #60a5fa; opacity: 0.08; user-select: none; font-family: 'Times New Roman', serif; }
+        :root { --bg-dark: #090d16; --card-bg: #111827; --accent: #3b82f6; --accent-glow: rgba(59, 130, 246, 0.25); --text-main: #f3f4f6; --text-muted: #9ca3af; --border: #1f2937; }
+        body { font-family: 'Inter', -apple-system, sans-serif; background-color: var(--bg-dark); background-image: linear-gradient(to right, rgba(59, 130, 246, 0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(59, 130, 246, 0.06) 1px, transparent 1px); background-size: 28px 28px; color: var(--text-main); margin: 0; padding: 20px 16px; min-height: 100vh; position: relative; overflow-x: hidden; }
+        .math-bg { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+        .m-item { position: absolute; color: #60a5fa; opacity: 0.08; user-select: none; font-family: 'Times New Roman', serif; }
         .app { max-width: 580px; margin: auto; position: relative; z-index: 1; }
         .header { text-align: center; margin-bottom: 20px; }
-        .logo-box {
-            display: inline-flex; align-items: center; justify-content: center;
-            width: 56px; height: 56px; background: linear-gradient(135deg, #2563eb, #06b6d4);
-            border-radius: 16px; box-shadow: 0 8px 24px var(--accent-glow); margin-bottom: 10px;
-        }
-        h1 { 
-            margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -0.5px; 
-            background: linear-gradient(to right, #60a5fa, #34d399); 
-            -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; 
-        }
+        .logo-box { display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; background: linear-gradient(135deg, #2563eb, #06b6d4); border-radius: 16px; box-shadow: 0 8px 24px var(--accent-glow); margin-bottom: 10px; }
+        h1 { margin: 0; font-size: 30px; font-weight: 800; background: linear-gradient(to right, #60a5fa, #34d399); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
         .tag { font-size: 13px; color: var(--text-muted); margin-top: 4px; font-weight: 500; }
-        .tabs {
-            display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
-            background: #0b1120; padding: 6px; border-radius: 14px; border: 1px solid var(--border); margin-bottom: 16px;
-        }
-        .tab-btn {
-            background: transparent; border: none; color: var(--text-muted); padding: 10px 6px;
-            border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.2s;
-        }
-        .tab-btn:hover { color: var(--text-main); background: rgba(255,255,255,0.03); }
+        .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; background: #0b1120; padding: 6px; border-radius: 14px; border: 1px solid var(--border); margin-bottom: 16px; }
+        .tab-btn { background: transparent; border: none; color: var(--text-muted); padding: 10px 6px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.2s; }
         .tab-btn.active { background: var(--card-bg); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.35); }
         .tab-content { display: none; }
-        .tab-content.active { display: block; animation: fadeIn 0.25s ease; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+        .tab-content.active { display: block; }
         .panel { background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px; padding: 18px; box-shadow: 0 10px 30px rgba(0,0,0,0.4); }
-        .f-control {
-            width: 100%; background: #0b1120; color: white; border: 1px solid #283548;
-            border-radius: 12px; padding: 12px; box-sizing: border-box; font-size: 14px; outline: none; font-family: inherit;
-        }
-        .f-control:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+        .f-control { width: 100%; background: #0b1120; color: white; border: 1px solid #283548; border-radius: 12px; padding: 12px; box-sizing: border-box; font-size: 14px; outline: none; font-family: inherit; }
         .form-group { margin-bottom: 14px; }
         .form-label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 6px; font-weight: 600; }
         .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        .cam-btn {
-            display: flex; align-items: center; justify-content: center; gap: 8px;
-            background: rgba(59, 130, 246, 0.08); border: 2px dashed #3b82f6;
-            color: #60a5fa; padding: 15px; border-radius: 12px; margin: 14px 0;
-            cursor: pointer; font-weight: 600; font-size: 14px; transition: 0.2s;
-        }
-        .cam-btn:hover { background: rgba(59, 130, 246, 0.16); }
+        .cam-btn { display: flex; align-items: center; justify-content: center; gap: 8px; background: rgba(59, 130, 246, 0.08); border: 2px dashed #3b82f6; color: #60a5fa; padding: 15px; border-radius: 12px; margin: 14px 0; cursor: pointer; font-weight: 600; font-size: 14px; }
         .preview-box { max-width: 100%; max-height: 210px; display: none; margin: 10px auto 14px; border-radius: 10px; border: 1px solid #334155; }
-        .submit-btn {
-            width: 100%; padding: 15px; background: linear-gradient(135deg, #2563eb, #1d4ed8);
-            color: white; border: none; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer;
-        }
+        .submit-btn { width: 100%; padding: 15px; background: linear-gradient(135deg, #2563eb, #1d4ed8); color: white; border: none; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; }
         .purple-btn { background: linear-gradient(135deg, #7c3aed, #5b21b6); }
         .red-btn { background: linear-gradient(135deg, #dc2626, #991b1b); }
         .submit-btn:disabled { background: #374151; cursor: not-allowed; }
-        .card {
-            background: var(--card-bg); padding: 20px; border-radius: 16px; margin-top: 20px;
-            line-height: 1.7; white-space: pre-wrap; border: 1px solid #283548; font-size: 15px;
-        }
-        .twin-btn {
-            width: 100%; padding: 14px; background: linear-gradient(135deg, #10b981, #059669);
-            color: #ffffff; border: none; border-radius: 12px; font-weight: 700; font-size: 15px; margin-top: 14px; cursor: pointer;
-        }
+        .card { background: var(--card-bg); padding: 20px; border-radius: 16px; margin-top: 20px; line-height: 1.7; white-space: pre-wrap; border: 1px solid #283548; font-size: 15px; }
+        .twin-btn { width: 100%; padding: 14px; background: linear-gradient(135deg, #10b981, #059669); color: #ffffff; border: none; border-radius: 12px; font-weight: 700; font-size: 15px; margin-top: 14px; cursor: pointer; }
         .error { background: rgba(153, 27, 27, 0.3); color: #fca5a5; padding: 14px; border-radius: 12px; margin-top: 16px; border: 1px solid #ef4444; font-size: 14px; }
-        .signature { text-align: center; margin-top: 28px; font-size: 11px; color: #64748b; }
+        .signature { text-align: center; margin-top: 28px; font-size: 12px; color: #94a3b8; font-weight: 600; }
     </style>
 </head>
 <body>
-
-<div class="math-bg-elements">
-    <div class="math-item" style="top: 8%; left: 6%; font-size: 72px; transform: rotate(-15deg);">π</div>
-    <div class="math-item" style="top: 14%; right: 8%; font-size: 68px; transform: rotate(18deg);">△</div>
-    <div class="math-item" style="top: 46%; left: 4%; font-size: 64px; transform: rotate(45deg);">📏</div>
-    <div class="math-item" style="top: 52%; right: 7%; font-size: 68px; transform: rotate(-12deg);">∫dx</div>
-    <div class="math-item" style="bottom: 10%; left: 9%; font-size: 54px; transform: rotate(10deg);">√x²+y²</div>
-    <div class="math-item" style="bottom: 8%; right: 10%; font-size: 70px; transform: rotate(-18deg);">∑</div>
+<div class="math-bg">
+    <div class="m-item" style="top:8%;left:6%;font-size:72px;transform:rotate(-15deg)">π</div>
+    <div class="m-item" style="top:14%;right:8%;font-size:68px;transform:rotate(18deg)">△</div>
+    <div class="m-item" style="top:46%;left:4%;font-size:64px;transform:rotate(45deg)">📏</div>
+    <div class="m-item" style="top:52%;right:7%;font-size:68px;transform:rotate(-12deg)">∫dx</div>
+    <div class="m-item" style="bottom:10%;left:9%;font-size:54px;transform:rotate(10deg)">√x²+y²</div>
+    <div class="m-item" style="bottom:8%;right:10%;font-size:70px;transform:rotate(-18deg)">∑</div>
 </div>
-
 <div class="app">
     <div class="header">
-        <div class="logo-box">
-            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <polygon points="12 2 2 20 22 20"></polygon>
-                <line x1="12" y1="2" x2="12" y2="20" stroke-dasharray="2 2"></line>
-                <path d="M8 15h8"></path>
-            </svg>
-        </div>
+        <div class="logo-box"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2"><polygon points="12 2 2 20 22 20"></polygon><line x1="12" y1="2" x2="12" y2="20" stroke-dasharray="2 2"></line><path d="M8 15h8"></path></svg></div>
         <h1>Harezmi X</h1>
         <div class="tag">YKS & LGS Akıllı Matematik • Geometri & Koçluk Sistemi</div>
     </div>
-
     <div class="tabs">
-        <button type="button" class="tab-btn active" id="btnSoru">⚡ Soru Çöz</button>
-        <button type="button" class="tab-btn" id="btnProgram">📅 Çalışma Planı</button>
-        <button type="button" class="tab-btn" id="btnVideo">▶️ Video Analiz</button>
+        <button type="button" class="tab-btn active" onclick="sekmeAc('soruTab', this)">⚡ Soru Çöz</button>
+        <button type="button" class="tab-btn" onclick="sekmeAc('programTab', this)">📅 Çalışma Planı</button>
+        <button type="button" class="tab-btn" onclick="sekmeAc('videoTab', this)">▶️ Video Analiz</button>
     </div>
-
     <div id="soruTab" class="tab-content active">
         <div class="panel" id="soruPanel"></div>
-        {% if hata %}
-            <div class="error">{{ hata }}</div>
-        {% endif %}
+        {% if hata %}<div class="error">{{ hata }}</div>{% endif %}
         {% if cevap %}
             <div class="card" id="cozumMetni">{{ cevap }}</div>
-            <button type="button" class="twin-btn" id="ikizBtn">🎯 Bu Sorunun İkizini Üret (Kendini Test Et)</button>
+            <button type="button" class="twin-btn" id="ikizBtn" onclick="benzerUret()">🎯 Bu Sorunun İkizini Üret (Kendini Test Et)</button>
             <div class="card" id="ikizAlani" style="display:none; border-color: #10b981;"></div>
         {% endif %}
     </div>
-
     <div id="programTab" class="tab-content">
         <div class="panel" id="programPanel"></div>
         <div class="card" id="programAlani" style="display:none; border-color: #8b5cf6;"></div>
     </div>
-
     <div id="videoTab" class="tab-content">
         <div class="panel" id="videoPanel"></div>
         <div class="card" id="videoAlani" style="display:none; border-color: #ef4444;"></div>
     </div>
-
     <div class="signature">Harezmi X • Geliştirici: Syclick0.9</div>
 </div>
-
 <script>
-document.addEventListener("DOMContentLoaded", function() {
-    const o = "<";
-    const c = ">";
+const o = "<", c = ">";
+document.getElementById("soruPanel").innerHTML = o+'form id="soruForm" method="POST" enctype="multipart/form-data"'+c + o+'textarea name="soru" class="f-control" style="height:85px;resize:vertical;font-size:15px;" placeholder="Denklemi yaz veya aşağıdan test kitabının fotoğrafını çek..."'+c+o+'/textarea'+c + o+'label class="cam-btn" for="resimInput"'+c+o+'span id="durumYazisi"'+c+'📐 Soru Fotoğrafı Çek / Galeriden Seç'+o+'/span'+c+o+'/label'+c + o+'input type="file" id="resimInput" name="resim" accept="image/*" style="display:none;"'+c + o+'img id="onizleme" class="preview-box" alt="Önizleme"'+c + o+'button type="submit" id="gonderBtn" class="submit-btn"'+c+'⚡ Hızlı Analiz Et ve Çöz'+o+'/button'+c + o+'/form'+c;
 
-    // 1. Soru Panelini Kur
-    document.getElementById("soruPanel").innerHTML =
-        o + 'form id="soruForm" method="POST" enctype="multipart/form-data"' + c +
-            o + 'textarea name="soru" class="f-control" style="height:85px;resize:vertical;font-size:15px;" placeholder="Denklemi yaz veya aşağıdan test kitabının fotoğrafını çek..."' + c + o + '/textarea' + c +
-            o + 'label class="cam-btn" for="resimInput"' + c + o + 'span id="durumYazisi"' + c + '📐 Soru Fotoğrafı Çek / Galeriden Seç' + o + '/span' + c + o + '/label' + c +
-            o + 'input type="file" id="resimInput" name="resim" accept="image/*" style="display:none;"' + c +
-            o + 'img id="onizleme" class="preview-box" alt="Soru Önizleme"' + c +
-            o + 'button type="submit" id="gonderBtn" class="submit-btn"' + c + '⚡ Hızlı Analiz Et ve Çöz' + o + '/button' + c +
-        o + '/form' + c;
+document.getElementById("programPanel").innerHTML = o+'div class="grid-2 form-group"'+c+o+'div'+c+o+'span class="form-label"'+c+'Sınav Türü'+o+'/span'+c+o+'select id="sinavTuru" class="f-control"'+c+o+'option'+c+'TYT Matematik'+o+'/option'+c+o+'option'+c+'AYT Matematik'+o+'/option'+c+o+'option'+c+'Geometri'+o+'/option'+c+o+'option'+c+'LGS Matematik'+o+'/option'+c+o+'/select'+c+o+'/div'+c+o+'div'+c+o+'span class="form-label"'+c+'Günlük Süre'+o+'/span'+c+o+'select id="calismaSaati" class="f-control"'+c+o+'option'+c+'1.5 Saat'+o+'/option'+c+o+'option selected'+c+'2.5 Saat'+o+'/option'+c+o+'option'+c+'4 Saat'+o+'/option'+c+o+'option'+c+'5+ Saat'+o+'/option'+c+o+'/select'+c+o+'/div'+c+o+'/div'+c + o+'div class="form-group"'+c+o+'span class="form-label"'+c+'Mevcut Netin & Eksik Konuların'+o+'/span'+c+o+'input type="text" id="eksikKonular" class="f-control" placeholder="Örn: 15 net yapıyorum, Fonksiyonlar ve Üçgenler eksik..."'+c+o+'/div'+c + o+'button type="button" id="programBtn" class="submit-btn purple-btn" onclick="programOlustur()"'+c+'📅 Bana Özel Haftalık Program Oluştur'+o+'/button'+c;
 
-    // 2. Program Panelini Kur
-    document.getElementById("programPanel").innerHTML =
-        o + 'div class="grid-2 form-group"' + c +
-            o + 'div' + c + o + 'span class="form-label"' + c + 'Sınav Türü' + o + '/span' + c +
-                o + 'select id="sinavTuru" class="f-control"' + c +
-                    o + 'option' + c + 'TYT Matematik' + o + '/option' + c +
-                    o + 'option' + c + 'AYT Matematik' + o + '/option' + c +
+document.getElementById("videoPanel").innerHTML = o+'div class="form-group"'+c+o+'span class="form-label"'+c+'YouTube Ders Videosu Linki'+o+'/span'+c+o+'input type="url" id="youtubeUrl" class="f-control" placeholder="https://youtube.com..."'+c+o+'/div'+c + o+'div class="form-group"'+c+o+'span class="form-label"'+c+'Ne Çıkarılsın?'+o+'/span'+c+o+'select id="analizTipi" class="f-control"'+c+o+'option value="ozet"'+c+'📌 Konu Özeti + Kritik Formüller + Sınav Tüyoları'+o+'/option'+c+o+'option value="soru"'+c+'📝 Videodan 3 Adet Mini Test Sorusu Üret'+o+'/option'+c+o+'/select'+c+o+'/div'+c + o+'button type="button" id="videoBtn" class="submit-btn red-btn" onclick="videoAnalizEt()"'+c+'▶️ Videoyu Analiz Et ve Özetle'+o+'/button'+c;
 
-o + 'option' + c + 'Geometri' + o + '/option' + c +
-o + 'option' + c + 'LGS Matematik' + o + '/option' + c +
-o + '/select' + c +
-o + '/div' + c +
-o + 'div' + c + o + 'span class="form-label"' + c + 'Günlük Süre' + o + '/span' + c +
-o + 'select id="calismaSaati" class="f-control"' + c +
-o + 'option' + c + '1.5 Saat' + o + '/option' + c +
-o + 'option selected' + c + '2.5 Saat' + o + '/option' + c +
-o + 'option' + c + '4 Saat' + o + '/option' + c +
-o + 'option' + c + '5+ Saat' + o + '/option' + c +
-o + '/select' + c +
-o + '/div' + c +
-o + '/div' + c +
-o + 'div class="form-group"' + c + o + 'span class="form-label"' + c + 'Mevcut Netin & Eksik Konuların' + o + '/span' + c +
-o + 'input type="text" id="eksikKonular" class="f-control" placeholder="Örn: 15 net yapıyorum, Fonksiyonlar ve Üçgenler eksik..."' + c +
-o + '/div' + c +
-o + 'button type="button" id="programBtn" class="submit-btn purple-btn"' + c + '📅 Bana Özel Haftalık Program Oluştur' + o + '/button' + c;
-// 3. Video Panelini Kur
-document.getElementById("videoPanel").innerHTML =
-o + 'div class="form-group"' + c + o + 'span class="form-label"' + c + 'YouTube Ders Videosu Linki' + o + '/span' + c +
-o + 'input type="url" id="youtubeUrl" class="f-control" placeholder="youtube.com..."' + c +
-o + '/div' + c +
-o + 'div class="form-group"' + c + o + 'span class="form-label"' + c + 'Ne Çıkarılsın?' + o + '/span' + c +
-o + 'select id="analizTipi" class="f-control"' + c +
-o + 'option value="ozet"' + c + '📌 Konu Özeti + Kritik Formüller + Sınav Tüyoları' + o + '/option' + c +
-o + 'option value="soru"' + c + '📝 Videodan 3 Adet Mini Test Sorusu Üret' + o + '/option' + c +
-o + '/select' + c +
-o + '/div' + c +
-o + 'button type="button" id="videoBtn" class="submit-btn red-btn"' + c + '▶️ Videoyu Analiz Et ve Özetle' + o + '/button' + c;
-// Sekme Geçişleri
-function sekmeGoster(tabId, aktifBtn) {
-document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
-document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
-document.getElementById(tabId).classList.add("active");
-aktifBtn.classList.add("active");
+function sekmeAc(id, btn) {
+    document.querySelectorAll(".tab-content").forEach(e => e.classList.remove("active"));
+    document.querySelectorAll(".tab-btn").forEach(e => e.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+    btn.classList.add("active");
 }
-document.getElementById("btnSoru").addEventListener("click", function() { sekmeGoster("soruTab", this); });
-document.getElementById("btnProgram").addEventListener("click", function() { sekmeGoster("programTab", this); });
-document.getElementById("btnVideo").addEventListener("click", function() { sekmeGoster("videoTab", this); });
-// Resim Sıkıştırma
-const resimInput = document.getElementById("resimInput");
-const durumYazisi = document.getElementById("durumYazisi");
-const onizleme = document.getElementById("onizleme");
-resimInput.addEventListener("change", function(e) {
-const dosya = e.target.files[0];
-if (!dosya) return;
-durumYazisi.innerText = "⚡ Fotoğraf optimize ediliyor...";
-const reader = new FileReader();
-reader.onload = function(event) {
-const img = new Image();
-img.onload = function() {
-const canvas = document.createElement("canvas");
-const MAX_WIDTH = 760;
-let width = img.width, height = img.height;
-if (width > MAX_WIDTH) { height *= MAX_WIDTH / width; width = MAX_WIDTH; }
-canvas.width = width; canvas.height = height;
-canvas.getContext("2d").drawImage(img, 0, 0, width, height);
-canvas.toBlob(function(blob) {
-const yeniDosya = new File([blob], "soru.jpg", { type: "image/jpeg" });
-const dt = new DataTransfer();
-dt.items.add(yeniDosya);
-resimInput.files = dt.files;
-onizleme.src = URL.createObjectURL(blob);
-onizleme.style.display = "block";
-durumYazisi.innerText = "✅ Soru Görseli Hazır (Değiştirmek için dokun)";
-}, "image/jpeg", 0.72);
-};
-img.src = event.target.result;
-};
-reader.readAsDataURL(dosya);
+function formulleriCiz() { if (typeof renderMathInElement === "function") renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError: false }); }
+
+document.getElementById("resimInput").addEventListener("change", function(e) {
+    const f = e.target.files[0]; if (!f) return;
+    document.getElementById("durumYazisi").innerText = "⚡ Fotoğraf optimize ediliyor...";
+    const r = new FileReader();
+    r.onload = function(ev) {
+        const img = new Image();
+        img.onload = function() {
+            const cv = document.createElement("canvas");
+            let w = img.width, h = img.height;
+            if (w > 760) { h *= 760 / w; w = 760; }
+            cv.width = w; cv.height = h;
+            cv.getContext("2d").drawImage(img, 0, 0, w, h);
+            cv.toBlob(function(b) {
+                const dt = new DataTransfer(); dt.items.add(new File([b], "soru.jpg", {type:"image/jpeg"}));
+                document.getElementById("resimInput").files = dt.files;
+                const onz = document.getElementById("onizleme"); onz.src = URL.createObjectURL(b); onz.style.display = "block";
+                document.getElementById("durumYazisi").innerText = "✅ Soru Görseli Hazır (Değiştirmek için dokun)";
+            }, "image/jpeg", 0.72);
+        }; img.src = ev.target.result;
+    }; r.readAsDataURL(f);
 });
-document.getElementById("soruForm").addEventListener("submit", function() {
-const btn = document.getElementById("gonderBtn");
-btn.disabled = true; btn.innerText = "⚡ Çözüm Hesaplanıyor...";
-});
-// İkiz Soru
-const ikizBtn = document.getElementById("ikizBtn");
-if (ikizBtn) {
-ikizBtn.addEventListener("click", async function() {
-const alan = document.getElementById("ikizAlani");
-ikizBtn.disabled = true; ikizBtn.innerText = "⏳ İkiz Matematik Sorusu Üretiliyor...";
-try {
-const res = await fetch("/ikiz-soru", {
-method: "POST", headers: { "Content-Type": "application/json" },
-body: JSON.stringify({ cozum: document.getElementById("cozumMetni").innerText })
-});
-const data = await res.json();
-alan.style.display = "block"; alan.innerText = data.ikiz || ("Hata: " + data.hata);
-formulleriCiz();
-} catch (err) { alan.style.display = "block"; alan.innerText = "Bağlantı hatası oluştu."; }
-finally { ikizBtn.disabled = false; ikizBtn.innerText = "🎯 Yeni Bir İkiz Soru Daha Üret"; }
-});
+
+document.getElementById("soruForm").addEventListener("submit", function() { const b = document.getElementById("gonderBtn"); b.disabled = true; b.innerText = "⚡ Çözüm Hesaplanıyor..."; });
+
+async function benzerUret() {
+    const b = document.getElementById("ikizBtn"), a = document.getElementById("ikizAlani");
+    b.disabled = true; b.innerText = "⏳ İkiz Soru Üretiliyor...";
+    try {
+        const res = await fetch("/ikiz-soru", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({cozum: document.getElementById("cozumMetni").innerText}) });
+        const d = await res.json(); a.style.display = "block"; a.innerText = d.ikiz || ("Hata: " + d.hata); formulleriCiz();
+    } catch (e) { a.style.display = "block"; a.innerText = "Bağlantı hatası."; }
+    finally { b.disabled = false; b.innerText = "🎯 Yeni Bir İkiz Soru Daha Üret"; }
 }
-// Çalışma Programı
-document.getElementById("programBtn").addEventListener("click", async function() {
-const btn = this, alan = document.getElementById("programAlani");
-btn.disabled = true; btn.innerText = "⏳ Haftalık Plan Hazırlanıyor...";
-try {
-const res = await fetch("/calisma-programi", {
-method: "POST", headers: { "Content-Type": "application/json" },
-body: JSON.stringify({
-sinav: document.getElementById("sinavTuru").value,
-saat: document.getElementById("calismaSaati").value,
-konular: document.getElementById("eksikKonular").value
-})
-});
-const data = await res.json();
-alan.style.display = "block"; alan.innerText = data.program || ("Hata: " + data.hata);
-formulleriCiz();
-} catch (err) { alan.style.display = "block"; alan.innerText = "Bağlantı hatası oluştu."; }
-finally { btn.disabled = false; btn.innerText = "📅 Programı Güncelle / Yeniden Oluştur"; }
-});
-// Video Analiz
-document.getElementById("videoBtn").addEventListener("click", async function() {
-const btn = this, alan = document.getElementById("videoAlani");
-const url = document.getElementById("youtubeUrl").value;
-if (!url) return alert("Lütfen geçerli bir YouTube video linki yapıştırın.");
-btn.disabled = true; btn.innerText = "⏳ Video İçeriği Analiz Ediliyor...";
-try {
-const res = await fetch("/video-analiz", {
-method: "POST", headers: { "Content-Type": "application/json" },
-body: JSON.stringify({ url: url, tip: document.getElementById("analizTipi").value })
-});
-const data = await res.json();
-alan.style.display = "block"; alan.innerText = data.analiz || ("Hata: " + data.hata);
-formulleriCiz();
-} catch (err) { alan.style.display = "block"; alan.innerText = "Bağlantı hatası oluştu."; }
-finally { btn.disabled = false; btn.innerText = "▶️ Videoyu Analiz Et ve Özetle"; }
-});
-});
-function formulleriCiz() {
-if (typeof renderMathInElement === "function") {
-renderMathInElement(document.body, {
-delimiters: [{left: "$$", right: "$$", display: true}, {left: "$", right: "$", display: false}],
-throwOnError: false
-});
+
+async function programOlustur() {
+    const b = document.getElementById("programBtn"), a = document.getElementById("programAlani");
+    b.disabled = true; b.innerText = "⏳ Haftalık Plan Hazırlanıyor...";
+    try {
+        const res = await fetch("/calisma-programi", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({sinav: document.getElementById("sinavTuru").value, saat: document.getElementById("calismaSaati").value, konular: document.getElementById("eksikKonular").value}) });
+        const d = await res.json(); a.style.display = "block"; a.innerText = d.program || ("Hata: " + d.hata); formulleriCiz();
+    } catch (e) { a.style.display = "block"; a.innerText = "Bağlantı hatası."; }
+    finally { b.disabled = false; b.innerText = "📅 Programı Güncelle / Yeniden Oluştur"; }
 }
+
+async function videoAnalizEt() {
+    const b = document.getElementById("videoBtn"), a = document.getElementById("videoAlani"), u = document.getElementById("youtubeUrl").value;
+    if (!u) return alert("Lütfen YouTube linki yapıştırın.");
+    b.disabled = true; b.innerText = "⏳ Video Analiz Ediliyor...";
+    try {
+        const res = await fetch("/video-analiz", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({url: u, tip: document.getElementById("analizTipi").value}) });
+        const d = await res.json(); a.style.display = "block"; a.innerText = d.analiz || ("Hata: " + d.hata); formulleriCiz();
+    } catch (e) { a.style.display = "block"; a.innerText = "Bağlantı hatası."; }
+    finally { b.disabled = false; b.innerText = "▶️ Videoyu Analiz Et ve Özetle"; }
 }
 </script>
 </body>
