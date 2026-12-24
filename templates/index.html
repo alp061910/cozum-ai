@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <link rel="stylesheet" href="https://jsdelivr.net">
+    <title>Harezmi X • Akıllı Matematik & Geometri Koçu</title>
+    <link rel="stylesheet" href="https://jsdelivr.net">
     <script defer src="https://jsdelivr.net"></script>
-    <script defer src="https://jsdelivr.net" onload="formulleriCiz()"></script>
     <script defer src="https://jsdelivr.net" onload="formulleriCiz()"></script>
     <style>
         :root {
@@ -121,9 +121,9 @@
     </div>
 
     <div class="tabs">
-        <button type="button" class="tab-btn active" onclick="sekmeAc('soruTab', this)">⚡ Soru Çöz</button>
-        <button type="button" class="tab-btn" onclick="sekmeAc('programTab', this)">📅 Çalışma Planı</button>
-        <button type="button" class="tab-btn" onclick="sekmeAc('videoTab', this)">▶️ Video Analiz</button>
+        <button type="button" class="tab-btn active" id="btnSoru">⚡ Soru Çöz</button>
+        <button type="button" class="tab-btn" id="btnProgram">📅 Çalışma Planı</button>
+        <button type="button" class="tab-btn" id="btnVideo">▶️ Video Analiz</button>
     </div>
 
     <div id="soruTab" class="tab-content active">
@@ -133,7 +133,7 @@
         {% endif %}
         {% if cevap %}
             <div class="card" id="cozumMetni">{{ cevap }}</div>
-            <button type="button" class="twin-btn" id="ikizBtn" onclick="benzerUret()">🎯 Bu Sorunun İkizini Üret (Kendini Test Et)</button>
+            <button type="button" class="twin-btn" id="ikizBtn">🎯 Bu Sorunun İkizini Üret (Kendini Test Et)</button>
             <div class="card" id="ikizAlani" style="display:none; border-color: #10b981;"></div>
         {% endif %}
     </div>
@@ -152,156 +152,165 @@
 </div>
 
 <script>
-// Arayüz Elemanlarını Oluştur
-const sPanel = document.getElementById('soruPanel');
-if (sPanel) {
-    sPanel.innerHTML = 
-        '<form id="soruForm" method="POST" enctype="multipart/form-data">' +
-            '<textarea name="soru" class="f-control" style="height:85px;resize:vertical;font-size:15px;" placeholder="Denklemi yaz veya aşağıdan test kitabının fotoğrafını çek..."></textarea>' +
-            '<label class="cam-btn" for="resimInput"><span id="durumYazisi">📐 Soru Fotoğrafı Çek / Galeriden Seç</span></label>' +
-            '<div id="medyaKonteyner"></div>' +
-            '<button type="submit" id="gonderBtn" class="submit-btn">⚡ Hızlı Analiz Et ve Çöz</button>' +
-        '</form>';
+document.addEventListener("DOMContentLoaded", function() {
+    const o = "<";
+    const c = ">";
+
+    // 1. Soru Panelini Kur
+    document.getElementById("soruPanel").innerHTML =
+        o + 'form id="soruForm" method="POST" enctype="multipart/form-data"' + c +
+            o + 'textarea name="soru" class="f-control" style="height:85px;resize:vertical;font-size:15px;" placeholder="Denklemi yaz veya aşağıdan test kitabının fotoğrafını çek..."' + c + o + '/textarea' + c +
+            o + 'label class="cam-btn" for="resimInput"' + c + o + 'span id="durumYazisi"' + c + '📐 Soru Fotoğrafı Çek / Galeriden Seç' + o + '/span' + c + o + '/label' + c +
+            o + 'input type="file" id="resimInput" name="resim" accept="image/*" style="display:none;"' + c +
+            o + 'img id="onizleme" class="preview-box" alt="Soru Önizleme"' + c +
+            o + 'button type="submit" id="gonderBtn" class="submit-btn"' + c + '⚡ Hızlı Analiz Et ve Çöz' + o + '/button' + c +
+        o + '/form' + c;
+
+    // 2. Program Panelini Kur
+    document.getElementById("programPanel").innerHTML =
+        o + 'div class="grid-2 form-group"' + c +
+            o + 'div' + c + o + 'span class="form-label"' + c + 'Sınav Türü' + o + '/span' + c +
+                o + 'select id="sinavTuru" class="f-control"' + c +
+                    o + 'option' + c + 'TYT Matematik' + o + '/option' + c +
+                    o + 'option' + c + 'AYT Matematik' + o + '/option' + c +
+
+o + 'option' + c + 'Geometri' + o + '/option' + c +
+o + 'option' + c + 'LGS Matematik' + o + '/option' + c +
+o + '/select' + c +
+o + '/div' + c +
+o + 'div' + c + o + 'span class="form-label"' + c + 'Günlük Süre' + o + '/span' + c +
+o + 'select id="calismaSaati" class="f-control"' + c +
+o + 'option' + c + '1.5 Saat' + o + '/option' + c +
+o + 'option selected' + c + '2.5 Saat' + o + '/option' + c +
+o + 'option' + c + '4 Saat' + o + '/option' + c +
+o + 'option' + c + '5+ Saat' + o + '/option' + c +
+o + '/select' + c +
+o + '/div' + c +
+o + '/div' + c +
+o + 'div class="form-group"' + c + o + 'span class="form-label"' + c + 'Mevcut Netin & Eksik Konuların' + o + '/span' + c +
+o + 'input type="text" id="eksikKonular" class="f-control" placeholder="Örn: 15 net yapıyorum, Fonksiyonlar ve Üçgenler eksik..."' + c +
+o + '/div' + c +
+o + 'button type="button" id="programBtn" class="submit-btn purple-btn"' + c + '📅 Bana Özel Haftalık Program Oluştur' + o + '/button' + c;
+// 3. Video Panelini Kur
+document.getElementById("videoPanel").innerHTML =
+o + 'div class="form-group"' + c + o + 'span class="form-label"' + c + 'YouTube Ders Videosu Linki' + o + '/span' + c +
+o + 'input type="url" id="youtubeUrl" class="f-control" placeholder="youtube.com..."' + c +
+o + '/div' + c +
+o + 'div class="form-group"' + c + o + 'span class="form-label"' + c + 'Ne Çıkarılsın?' + o + '/span' + c +
+o + 'select id="analizTipi" class="f-control"' + c +
+o + 'option value="ozet"' + c + '📌 Konu Özeti + Kritik Formüller + Sınav Tüyoları' + o + '/option' + c +
+o + 'option value="soru"' + c + '📝 Videodan 3 Adet Mini Test Sorusu Üret' + o + '/option' + c +
+o + '/select' + c +
+o + '/div' + c +
+o + 'button type="button" id="videoBtn" class="submit-btn red-btn"' + c + '▶️ Videoyu Analiz Et ve Özetle' + o + '/button' + c;
+// Sekme Geçişleri
+function sekmeGoster(tabId, aktifBtn) {
+document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
+document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+document.getElementById(tabId).classList.add("active");
+aktifBtn.classList.add("active");
 }
-const medyaKonteyner = document.getElementById('medyaKonteyner');
-const resimInput = document.createElement('input');
-resimInput.type = 'file';
-resimInput.id = 'resimInput';
-resimInput.name = 'resim';
-resimInput.accept = 'image/*';
-resimInput.style.display = 'none';
-
-const onizleme = document.createElement('img');
-onizleme.id = 'onizleme';
-onizleme.alt = 'Soru Önizleme';
-onizleme.className = 'preview-box';
-
-medyaKonteyner.appendChild(resimInput);
-medyaKonteyner.appendChild(onizleme);
-
-const pPanel = document.getElementById('programPanel');
-if (pPanel) {
-    pPanel.innerHTML = 
-        '<div class="grid-2 form-group">' +
-            '<div><span class="form-label">Sınav Türü</span><select id="sinavTuru" class="f-control"><option>TYT Matematik</option><option>AYT Matematik</option><option>Geometri</option><option>LGS Matematik</option></select></div>' +
-            '<div><span class="form-label">Günlük Süre</span><select id="calismaSaati" class="f-control"><option>1.5 Saat</option><option selected>2.5 Saat</option><option>4 Saat</option><option>5+ Saat</option></select></div>' +
-        '</div>' +
-        '<div class="form-group"><span class="form-label">Mevcut Netin & Eksik Konuların</span><input type="text" id="eksikKonular" class="f-control" placeholder="Örn: 15 net yapıyorum, Fonksiyonlar ve Üçgenler eksik..."></div>' +
-        '<button type="button" id="programBtn" class="submit-btn purple-btn" onclick="programOlustur()">📅 Bana Özel Haftalık Program Oluştur</button>';
-}
-
-const vPanel = document.getElementById('videoPanel');
-if (vPanel) {
-    vPanel.innerHTML = 
-        '<div class="form-group"><span class="form-label">YouTube Ders Videosu Linki</span><input type="url" id="youtubeUrl" class="f-control" placeholder="https://youtube.com..."></div>' +
-        '<div class="form-group"><span class="form-label">Ne Çıkarılsın?</span><select id="analizTipi" class="f-control"><option value="ozet">📌 Konu Özeti + Kritik Formüller + Sınav Tüyoları</option><option value="soru">📝 Videodan 3 Adet Mini Test Sorusu Üret</option></select></div>' +
-        '<button type="button" id="videoBtn" class="submit-btn red-btn" onclick="videoAnalizEt()">▶️ Videoyu Analiz Et ve Özetle</button>';
-}
-
-function sekmeAc(tabId, btn) {
-    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
-    const hedef = document.getElementById(tabId);
-    if (hedef) hedef.classList.add('active');
-    if (btn) btn.classList.add('active');
-}
-
-function formulleriCiz() {
-    if (typeof renderMathInElement === "function") {
-        renderMathInElement(document.body, {
-            delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}],
-            throwOnError: false
-        });
-    }
-}
-
-resimInput.addEventListener('change', function(e) {
-    const dosya = e.target.files[0];
-    if (!dosya) return;
-    const durumYazisi = document.getElementById('durumYazisi');
-    durumYazisi.innerText = "⚡ Fotoğraf optimize ediliyor...";
-    const reader = new FileReader();
-    reader.onload = function(event) {
-        const img = new Image();
-        img.onload = function() {
-            const canvas = document.createElement('canvas');
-            const MAX_WIDTH = 760;
-            let width = img.width, height = img.height;
-            if (width > MAX_WIDTH) { height *= MAX_WIDTH / width; width = MAX_WIDTH; }
-            canvas.width = width; canvas.height = height;
-            canvas.getContext('2d').drawImage(img, 0, 0, width, height);
-            canvas.toBlob(function(blob) {
-                const yeniDosya = new File([blob], "soru.jpg", { type: "image/jpeg" });
-                const dt = new DataTransfer();
-                dt.items.add(yeniDosya);
-                resimInput.files = dt.files;
-                onizleme.src = URL.createObjectURL(blob);
-                onizleme.style.display = "block";
-                durumYazisi.innerText = "✅ Soru Görseli Hazır (Değiştirmek için dokun)";
-            }, "image/jpeg", 0.72);
-        };
-        img.src = event.target.result;
-    };
-    reader.readAsDataURL(dosya);
+document.getElementById("btnSoru").addEventListener("click", function() { sekmeGoster("soruTab", this); });
+document.getElementById("btnProgram").addEventListener("click", function() { sekmeGoster("programTab", this); });
+document.getElementById("btnVideo").addEventListener("click", function() { sekmeGoster("videoTab", this); });
+// Resim Sıkıştırma
+const resimInput = document.getElementById("resimInput");
+const durumYazisi = document.getElementById("durumYazisi");
+const onizleme = document.getElementById("onizleme");
+resimInput.addEventListener("change", function(e) {
+const dosya = e.target.files[0];
+if (!dosya) return;
+durumYazisi.innerText = "⚡ Fotoğraf optimize ediliyor...";
+const reader = new FileReader();
+reader.onload = function(event) {
+const img = new Image();
+img.onload = function() {
+const canvas = document.createElement("canvas");
+const MAX_WIDTH = 760;
+let width = img.width, height = img.height;
+if (width > MAX_WIDTH) { height *= MAX_WIDTH / width; width = MAX_WIDTH; }
+canvas.width = width; canvas.height = height;
+canvas.getContext("2d").drawImage(img, 0, 0, width, height);
+canvas.toBlob(function(blob) {
+const yeniDosya = new File([blob], "soru.jpg", { type: "image/jpeg" });
+const dt = new DataTransfer();
+dt.items.add(yeniDosya);
+resimInput.files = dt.files;
+onizleme.src = URL.createObjectURL(blob);
+onizleme.style.display = "block";
+durumYazisi.innerText = "✅ Soru Görseli Hazır (Değiştirmek için dokun)";
+}, "image/jpeg", 0.72);
+};
+img.src = event.target.result;
+};
+reader.readAsDataURL(dosya);
 });
-
-const soruForm = document.getElementById('soruForm');
-if (soruForm) {
-    soruForm.addEventListener('submit', function() {
-        const btn = document.getElementById('gonderBtn');
-        btn.disabled = true; btn.innerText = "⚡ Çözüm Hesaplanıyor...";
-    });
+document.getElementById("soruForm").addEventListener("submit", function() {
+const btn = document.getElementById("gonderBtn");
+btn.disabled = true; btn.innerText = "⚡ Çözüm Hesaplanıyor...";
+});
+// İkiz Soru
+const ikizBtn = document.getElementById("ikizBtn");
+if (ikizBtn) {
+ikizBtn.addEventListener("click", async function() {
+const alan = document.getElementById("ikizAlani");
+ikizBtn.disabled = true; ikizBtn.innerText = "⏳ İkiz Matematik Sorusu Üretiliyor...";
+try {
+const res = await fetch("/ikiz-soru", {
+method: "POST", headers: { "Content-Type": "application/json" },
+body: JSON.stringify({ cozum: document.getElementById("cozumMetni").innerText })
+});
+const data = await res.json();
+alan.style.display = "block"; alan.innerText = data.ikiz || ("Hata: " + data.hata);
+formulleriCiz();
+} catch (err) { alan.style.display = "block"; alan.innerText = "Bağlantı hatası oluştu."; }
+finally { ikizBtn.disabled = false; ikizBtn.innerText = "🎯 Yeni Bir İkiz Soru Daha Üret"; }
+});
 }
-
-async function benzerUret() {
-    const btn = document.getElementById('ikizBtn'), alan = document.getElementById('ikizAlani');
-    btn.disabled = true; btn.innerText = "⏳ İkiz Matematik Sorusu Üretiliyor...";
-    try {
-        const res = await fetch('/ikiz-soru', {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ cozum: document.getElementById('cozumMetni').innerText })
-        });
-        const data = await res.json();
-        alan.style.display = "block"; alan.innerText = data.ikiz || ("Hata: " + data.hata);
-        formulleriCiz();
-    } catch (err) { alan.style.display = "block"; alan.innerText = "Bağlantı hatası oluştu."; }
-    finally { btn.disabled = false; btn.innerText = "🎯 Yeni Bir İkiz Soru Daha Üret"; }
+// Çalışma Programı
+document.getElementById("programBtn").addEventListener("click", async function() {
+const btn = this, alan = document.getElementById("programAlani");
+btn.disabled = true; btn.innerText = "⏳ Haftalık Plan Hazırlanıyor...";
+try {
+const res = await fetch("/calisma-programi", {
+method: "POST", headers: { "Content-Type": "application/json" },
+body: JSON.stringify({
+sinav: document.getElementById("sinavTuru").value,
+saat: document.getElementById("calismaSaati").value,
+konular: document.getElementById("eksikKonular").value
+})
+});
+const data = await res.json();
+alan.style.display = "block"; alan.innerText = data.program || ("Hata: " + data.hata);
+formulleriCiz();
+} catch (err) { alan.style.display = "block"; alan.innerText = "Bağlantı hatası oluştu."; }
+finally { btn.disabled = false; btn.innerText = "📅 Programı Güncelle / Yeniden Oluştur"; }
+});
+// Video Analiz
+document.getElementById("videoBtn").addEventListener("click", async function() {
+const btn = this, alan = document.getElementById("videoAlani");
+const url = document.getElementById("youtubeUrl").value;
+if (!url) return alert("Lütfen geçerli bir YouTube video linki yapıştırın.");
+btn.disabled = true; btn.innerText = "⏳ Video İçeriği Analiz Ediliyor...";
+try {
+const res = await fetch("/video-analiz", {
+method: "POST", headers: { "Content-Type": "application/json" },
+body: JSON.stringify({ url: url, tip: document.getElementById("analizTipi").value })
+});
+const data = await res.json();
+alan.style.display = "block"; alan.innerText = data.analiz || ("Hata: " + data.hata);
+formulleriCiz();
+} catch (err) { alan.style.display = "block"; alan.innerText = "Bağlantı hatası oluştu."; }
+finally { btn.disabled = false; btn.innerText = "▶️ Videoyu Analiz Et ve Özetle"; }
+});
+});
+function formulleriCiz() {
+if (typeof renderMathInElement === "function") {
+renderMathInElement(document.body, {
+delimiters: [{left: "$$", right: "$$", display: true}, {left: "$", right: "$", display: false}],
+throwOnError: false
+});
 }
-
-async function programOlustur() {
-    const btn = document.getElementById('programBtn'), alan = document.getElementById('programAlani');
-    btn.disabled = true; btn.innerText = "⏳ Haftalık Plan Hazırlanıyor...";
-    try {
-        const res = await fetch('/calisma-programi', {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                sinav: document.getElementById('sinavTuru').value,
-                saat: document.getElementById('calismaSaati').value,
-                konular: document.getElementById('eksikKonular').value
-            })
-        });
-        const data = await res.json();
-        alan.style.display = "block"; alan.innerText = data.program || ("Hata: " + data.hata);
-        formulleriCiz();
-    } catch (err) { alan.style.display = "block"; alan.innerText = "Bağlantı hatası oluştu."; }
-    finally { btn.disabled = false; btn.innerText = "📅 Programı Güncelle / Yeniden Oluştur"; }
-}
-
-async function videoAnalizEt() {
-    const btn = document.getElementById('videoBtn'), alan = document.getElementById('videoAlani');
-    const url = document.getElementById('youtubeUrl').value;
-    if (!url) return alert("Lütfen geçerli bir YouTube video linki yapıştırın.");
-    btn.disabled = true; btn.innerText = "⏳ Video İçeriği Analiz Ediliyor...";
-    try {
-        const res = await fetch('/video-analiz', {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ url: url, tip: document.getElementById('analizTipi').value })
-        });
-        const data = await res.json();
-        alan.style.display = "block"; alan.innerText = data.analiz || ("Hata: " + data.hata);
-        formulleriCiz();
-    } catch (err) { alan.style.display = "block"; alan.innerText = "Bağlantı hatası oluştu."; }
-    finally { btn.disabled = false; btn.innerText = "▶️ Videoyu Analiz Et ve Özetle"; }
 }
 </script>
 </body>
