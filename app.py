@@ -4,24 +4,28 @@ from flask import Flask, render_template, request, jsonify
 from groq import Groq
 
 app = Flask(__name__)
-app.config['MAX_CONTENT_LENGTH'] = 25 * 1024 * 1024  # 25 MB limit
+app.config['MAX_CONTENT_LENGTH'] = 25 * 1024 * 1024
 
 API_KEY = os.environ.get("GROQ_API_KEY")
 client = Groq(api_key=API_KEY)
 
 SISTEM_TALIMATI = """
-Sen Türkiye'deki YKS ve LGS müfredatına hakim uzman bir sınav koçusun.
-Sana gönderilen soruyu şu 3 net başlık altında yanıtla (gereksiz laf kalabalığı yapma):
-1. 💡 İPUCU: Çözüme götüren ilk adımı veya formülü söyle (cevabı direkt verme).
-2. ⚠️ DİKKAT TUZAĞI: Öğrencilerin bu soru tipinde en sık yaptığı hatayı 1 cümleyle uyar.
-3. ✅ ADIM ADIM ÇÖZÜM: En kısa, pratik sınav taktiğiyle çöz ve doğru şıkkı/sonucu belirt.
+Sen Türkiye'deki YKS ve LGS müfredatına hakim uzman bir Matematik ve Geometri koçusun.
+KURALLAR:
+- Sadece Matematik ve Geometri sorularını çöz. Farklı bir ders sorulursa nazikçe sadece Matematik/Geometri çözdüğünü belirt.
+- Asla Markdown yıldızı (**) veya (#) kullanma.
+- Matematiksel ifadeleri, kesirleri, üslü/köklü sayıları okuması kolay LaTeX formatında ($...$) yaz.
+- Yanıtını çok hızlı ve net şekilde şu 3 başlıkta ver:
+
+1. 💡 İPUCU: Çözüme götüren kilit formülü veya kuralı söyle (cevabı verme).
+2. ⚠️ DİKKAT TUZAĞI: Bu soru tipinde öğrencilerin en sık yaptığı işlem/mantık hatasını 1 cümleyle uyar.
+3. ✅ ADIM ADIM ÇÖZÜM: En pratik sınav taktiğiyle kısa adımlarla çöz ve en sona "Cevap: [Sonuç]" yaz.
 """
 
 @app.route("/", methods=["GET", "POST"])
 def index():
     cevap = None
     hata = None
-    soru_metni = ""
 
     if request.method == "POST":
         soru_metni = request.form.get("soru", "").strip()
@@ -29,10 +33,16 @@ def index():
         resim_var = soru_resmi and soru_resmi.filename != ""
 
         if not soru_metni and not resim_var:
-            hata = "Lütfen bir soru yazın veya fotoğraf yükleyin."
+            hata = "Lütfen bir matematik sorusu yazın veya fotoğraf yükleyin."
         else:
             try:
-                icerik = [{"type": "text", "text": SISTEM_TALIMATI + "\n\nSoru: " + (soru_metni if soru_metni else "Görseldeki soruyu çöz.")}]
+                if resim_var:
+                    ek_not = f" (Not: {soru_metni})" if soru_metni else ""
+                    metin = SISTEM_TALIMATI + "\n\nGörseldeki matematik/geometri sorusunu çöz." + ek_not
+                else:
+                    metin = SISTEM_TALIMATI + "\n\nSoru: " + soru_metni
+
+                icerik = [{"type": "text", "text": metin}]
 
                 if resim_var:
                     resim_bytes = soru_resmi.read()
@@ -46,28 +56,31 @@ def index():
                 response = client.chat.completions.create(
                     model="qwen/qwen3.8-27b",
                     messages=[{"role": "user", "content": icerik}],
-                    temperature=0.3
+                    temperature=0.1,
+                    max_tokens=900
                 )
-                cevap = response.choices[0].message.content
+                cevap = response.choices[0].message.content.replace("**", "").replace("###", "")
 
             except Exception as e:
                 hata = f"Bir sorun oluştu: {str(e)}"
 
-    return render_template("index.html", cevap=cevap, hata=hata, son_soru=soru_metni)
+    return render_template("index.html", cevap=cevap, hata=hata)
 
 @app.route("/ikiz-soru", methods=["POST"])
 def ikiz_soru():
     try:
         veri = request.get_json()
         onceki_cozum = veri.get("cozum", "")
-        prompt = f"Aşağıdaki çözülen sorunun kazanımına ve zorluk seviyesine birebir uygun, sayıları/kurgusu değiştirilmiş 1 adet YENİ (ikiz) soru yaz ve en altına kısa çözümünü ekle:\n\n{onceki_cozum}"
+        prompt = f"Asla ** veya # kullanma. Matematiksel ifadeleri $...$ içinde yaz. Aşağıdaki matematik sorusunun kazanımına birebir uygun, sayıları değiştirilmiş 1 adet YENİ (ikiz) soru yaz ve en altına kısa çözümünü ekle:\n\n{onceki_cozum}"
         
         response = client.chat.completions.create(
             model="qwen/qwen3.8-27b",
             messages=[{"role": "user", "content": prompt}],
-            temperature=0.5
+            temperature=0.3,
+            max_tokens=700
         )
-        return jsonify({"ikiz": response.choices[0].message.content})
+        ikiz_metin = response.choices[0].message.content.replace("**", "").replace("###", "")
+        return jsonify({"ikiz": ikiz_metin})
     except Exception as e:
         return jsonify({"hata": str(e)}), 500
 
