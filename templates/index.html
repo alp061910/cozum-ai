@@ -79,72 +79,109 @@
     <div class="signature">Harezmi X • Geliştirici: Syclick0.9</div>
 </div>
 <script>
-const o = "<", c = ">";
-document.getElementById("soruPanel").innerHTML = o+'form id="soruForm" method="POST" enctype="multipart/form-data"'+c + o+'textarea name="soru" class="f-control" style="height:85px;resize:vertical;font-size:15px;" placeholder="Denklemi yaz veya aşağıdan test kitabının fotoğrafını çek..."'+c+o+'/textarea'+c + o+'label class="cam-btn" for="resimInput"'+c+o+'span id="durumYazisi"'+c+'📐 Soru Fotoğrafı Çek / Galeriden Seç'+o+'/span'+c+o+'/label'+c + o+'input type="file" id="resimInput" name="resim" accept="image/*" style="display:none;"'+c + o+'img id="onizleme" class="preview-box" alt="Önizleme"'+c + o+'button type="submit" id="gonderBtn" class="submit-btn"'+c+'⚡ Hızlı Analiz Et ve Çöz'+o+'/button'+c + o+'/form'+c;
-
-document.getElementById("programPanel").innerHTML = o+'div class="grid-2 form-group"'+c+o+'div'+c+o+'span class="form-label"'+c+'Sınav Türü'+o+'/span'+c+o+'select id="sinavTuru" class="f-control"'+c+o+'option'+c+'TYT Matematik'+o+'/option'+c+o+'option'+c+'AYT Matematik'+o+'/option'+c+o+'option'+c+'Geometri'+o+'/option'+c+o+'option'+c+'LGS Matematik'+o+'/option'+c+o+'/select'+c+o+'/div'+c+o+'div'+c+o+'span class="form-label"'+c+'Günlük Süre'+o+'/span'+c+o+'select id="calismaSaati" class="f-control"'+c+o+'option'+c+'1.5 Saat'+o+'/option'+c+o+'option selected'+c+'2.5 Saat'+o+'/option'+c+o+'option'+c+'4 Saat'+o+'/option'+c+o+'option'+c+'5+ Saat'+o+'/option'+c+o+'/select'+c+o+'/div'+c+o+'/div'+c + o+'div class="form-group"'+c+o+'span class="form-label"'+c+'Mevcut Netin & Eksik Konuların'+o+'/span'+c+o+'input type="text" id="eksikKonular" class="f-control" placeholder="Örn: 15 net yapıyorum, Fonksiyonlar ve Üçgenler eksik..."'+c+o+'/div'+c + o+'button type="button" id="programBtn" class="submit-btn purple-btn" onclick="programOlustur()"'+c+'📅 Bana Özel Haftalık Program Oluştur'+o+'/button'+c;
-
-document.getElementById("videoPanel").innerHTML = o+'div class="form-group"'+c+o+'span class="form-label"'+c+'YouTube Ders Videosu Linki'+o+'/span'+c+o+'input type="url" id="youtubeUrl" class="f-control" placeholder="https://youtube.com..."'+c+o+'/div'+c + o+'div class="form-group"'+c+o+'span class="form-label"'+c+'Ne Çıkarılsın?'+o+'/span'+c+o+'select id="analizTipi" class="f-control"'+c+o+'option value="ozet"'+c+'📌 Konu Özeti + Kritik Formüller + Sınav Tüyoları'+o+'/option'+c+o+'option value="soru"'+c+'📝 Videodan 3 Adet Mini Test Sorusu Üret'+o+'/option'+c+o+'/select'+c+o+'/div'+c + o+'button type="button" id="videoBtn" class="submit-btn red-btn" onclick="videoAnalizEt()"'+c+'▶️ Videoyu Analiz Et ve Özetle'+o+'/button'+c;
-
 function sekmeAc(id, btn) {
-    document.querySelectorAll(".tab-content").forEach(e => e.classList.remove("active"));
-    document.querySelectorAll(".tab-btn").forEach(e => e.classList.remove("active"));
-    document.getElementById(id).classList.add("active");
-    btn.classList.add("active");
+    document.querySelectorAll(".tab-content").forEach(function(e) { e.classList.remove("active"); });
+    document.querySelectorAll(".tab-btn").forEach(function(e) { e.classList.remove("active"); });
+    var hedef = document.getElementById(id);
+    if (hedef) hedef.classList.add("active");
+    if (btn) btn.classList.add("active");
 }
-function formulleriCiz() { if (typeof renderMathInElement === "function") renderMathInElement(document.body, { delimiters: [{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError: false }); }
 
-document.getElementById("resimInput").addEventListener("change", function(e) {
-    const f = e.target.files[0]; if (!f) return;
-    document.getElementById("durumYazisi").innerText = "⚡ Fotoğraf optimize ediliyor...";
-    const r = new FileReader();
-    r.onload = function(ev) {
-        const img = new Image();
-        img.onload = function() {
-            const cv = document.createElement("canvas");
-            let w = img.width, h = img.height;
-            if (w > 760) { h *= 760 / w; w = 760; }
-            cv.width = w; cv.height = h;
-            cv.getContext("2d").drawImage(img, 0, 0, w, h);
-            cv.toBlob(function(b) {
-                const dt = new DataTransfer(); dt.items.add(new File([b], "soru.jpg", {type:"image/jpeg"}));
-                document.getElementById("resimInput").files = dt.files;
-                const onz = document.getElementById("onizleme"); onz.src = URL.createObjectURL(b); onz.style.display = "block";
-                document.getElementById("durumYazisi").innerText = "✅ Soru Görseli Hazır (Değiştirmek için dokun)";
-            }, "image/jpeg", 0.72);
-        }; img.src = ev.target.result;
-    }; r.readAsDataURL(f);
+function formulleriCiz() {
+    if (typeof renderMathInElement === "function") {
+        renderMathInElement(document.body, {
+            delimiters: [
+                { left: "$$", right: "$$", display: true },
+                { left: "$", right: "$", display: false }
+            ],
+            throwOnError: false
+        });
+    }
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+    var o = "<", c = ">";
+    document.getElementById("soruPanel").innerHTML = 
+        o+'form id="soruForm" method="POST" enctype="multipart/form-data"'+c +
+        o+'textarea name="soru" class="f-control" style="height:85px;resize:vertical;font-size:15px;" placeholder="Denklemi yaz veya aşağıdan test kitabının fotoğrafını çek..."'+c+o+'/textarea'+c +
+        o+'label class="cam-btn" for="resimInput"'+c+o+'span id="durumYazisi"'+c+'📐 Soru Fotoğrafı Çek / Galeriden Seç'+o+'/span'+c+o+'/label'+c +
+        o+'input type="file" id="resimInput" name="resim" accept="image/*" style="display:none;"'+c +
+        o+'img id="onizleme" class="preview-box" alt="Önizleme"'+c +
+        o+'button type="submit" id="gonderBtn" class="submit-btn"'+c+'⚡ Hızlı Analiz Et ve Çöz'+o+'/button'+c +
+        o+'/form'+c;
+
+    document.getElementById("programPanel").innerHTML = 
+        o+'div class="grid-2 form-group"'+c+o+'div'+c+o+'span class="form-label"'+c+'Sınav Türü'+o+'/span'+c+o+'select id="sinavTuru" class="f-control"'+c+o+'option'+c+'TYT Matematik'+o+'/option'+c+o+'option'+c+'AYT Matematik'+o+'/option'+c+o+'option'+c+'Geometri'+o+'/option'+c+o+'option'+c+'LGS Matematik'+o+'/option'+c+o+'/select'+c+o+'/div'+c +
+        o+'div'+c+o+'span class="form-label"'+c+'Günlük Süre'+o+'/span'+c+o+'select id="calismaSaati" class="f-control"'+c+o+'option'+c+'1.5 Saat'+o+'/option'+c+o+'option selected'+c+'2.5 Saat'+o+'/option'+c+o+'option'+c+'4 Saat'+o+'/option'+c+o+'option'+c+'5+ Saat'+o+'/option'+c+o+'/select'+c+o+'/div'+c+o+'/div'+c +
+        o+'div class="form-group"'+c+o+'span class="form-label"'+c+'Mevcut Netin & Eksik Konuların'+o+'/span'+c+o+'input type="text" id="eksikKonular" class="f-control" placeholder="Örn: 15 net yapıyorum, Fonksiyonlar ve Üçgenler eksik..."'+c+o+'/div'+c +
+        o+'button type="button" id="programBtn" class="submit-btn purple-btn" onclick="programOlustur()"'+c+'📅 Bana Özel Haftalık Program Oluştur'+o+'/button'+c;
+
+    document.getElementById("videoPanel").innerHTML = 
+        o+'div class="form-group"'+c+o+'span class="form-label"'+c+'YouTube Ders Videosu Linki'+o+'/span'+c+o+'input type="url" id="youtubeUrl" class="f-control" placeholder="https://youtube.com..."'+c+o+'/div'+c +
+        o+'div class="form-group"'+c+o+'span class="form-label"'+c+'Ne Çıkarılsın?'+o+'/span'+c+o+'select id="analizTipi" class="f-control"'+c+o+'option value="ozet"'+c+'📌 Konu Özeti + Kritik Formüller + Sınav Tüyoları'+o+'/option'+c+o+'option value="soru"'+c+'📝 Videodan 3 Adet Mini Test Sorusu Üret'+o+'/option'+c+o+'/select'+c+o+'/div'+c +
+        o+'button type="button" id="videoBtn" class="submit-btn red-btn" onclick="videoAnalizEt()"'+c+'▶️ Videoyu Analiz Et ve Özetle'+o+'/button'+c;
+
+    document.getElementById("resimInput").addEventListener("change", function(e) {
+        var f = e.target.files.item(0);
+        if (!f) return;
+        document.getElementById("durumYazisi").innerText = "⚡ Fotoğraf optimize ediliyor...";
+        var r = new FileReader();
+        r.onload = function(ev) {
+            var img = new Image();
+            img.onload = function() {
+                var cv = document.createElement("canvas");
+                var w = img.width, h = img.height;
+                if (w > 760) { h *= 760 / w; w = 760; }
+                cv.width = w; cv.height = h;
+                cv.getContext("2d").drawImage(img, 0, 0, w, h);
+                cv.toBlob(function(b) {
+                    var dt = new DataTransfer();
+                    dt.items.add(new File([b], "soru.jpg", {type:"image/jpeg"}));
+                    document.getElementById("resimInput").files = dt.files;
+                    var onz = document.getElementById("onizleme");
+                    onz.src = URL.createObjectURL(b);
+                    onz.style.display = "block";
+                    document.getElementById("durumYazisi").innerText = "✅ Soru Görseli Hazır (Değiştirmek için dokun)";
+                }, "image/jpeg", 0.72);
+            };
+            img.src = ev.target.result;
+        };
+        r.readAsDataURL(f);
+    });
+
+    document.getElementById("soruForm").addEventListener("submit", function() {
+        var b = document.getElementById("gonderBtn");
+        b.disabled = true; b.innerText = "⚡ Çözüm Hesaplanıyor...";
+    });
 });
 
-document.getElementById("soruForm").addEventListener("submit", function() { const b = document.getElementById("gonderBtn"); b.disabled = true; b.innerText = "⚡ Çözüm Hesaplanıyor..."; });
-
 async function benzerUret() {
-    const b = document.getElementById("ikizBtn"), a = document.getElementById("ikizAlani");
-    b.disabled = true; b.innerText = "⏳ İkiz Soru Üretiliyor...";
+    var ikizBtn = document.getElementById("ikizBtn"), a = document.getElementById("ikizAlani");
+    ikizBtn.disabled = true; ikizBtn.innerText = "⏳ İkiz Soru Üretiliyor...";
     try {
-        const res = await fetch("/ikiz-soru", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({cozum: document.getElementById("cozumMetni").innerText}) });
-        const d = await res.json(); a.style.display = "block"; a.innerText = d.ikiz || ("Hata: " + d.hata); formulleriCiz();
+        var res = await fetch("/ikiz-soru", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({cozum: document.getElementById("cozumMetni").innerText}) });
+        var d = await res.json(); a.style.display = "block"; a.innerText = d.ikiz || ("Hata: " + d.hata); formulleriCiz();
     } catch (e) { a.style.display = "block"; a.innerText = "Bağlantı hatası."; }
-    finally { b.disabled = false; b.innerText = "🎯 Yeni Bir İkiz Soru Daha Üret"; }
+    finally { ikizBtn.disabled = false; ikizBtn.innerText = "🎯 Yeni Bir İkiz Soru Daha Üret"; }
 }
 
 async function programOlustur() {
-    const b = document.getElementById("programBtn"), a = document.getElementById("programAlani");
+    var b = document.getElementById("programBtn"), a = document.getElementById("programAlani");
     b.disabled = true; b.innerText = "⏳ Haftalık Plan Hazırlanıyor...";
     try {
-        const res = await fetch("/calisma-programi", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({sinav: document.getElementById("sinavTuru").value, saat: document.getElementById("calismaSaati").value, konular: document.getElementById("eksikKonular").value}) });
-        const d = await res.json(); a.style.display = "block"; a.innerText = d.program || ("Hata: " + d.hata); formulleriCiz();
+        var res = await fetch("/calisma-programi", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({sinav: document.getElementById("sinavTuru").value, saat: document.getElementById("calismaSaati").value, konular: document.getElementById("eksikKonular").value}) });
+        var d = await res.json(); a.style.display = "block"; a.innerText = d.program || ("Hata: " + d.hata); formulleriCiz();
     } catch (e) { a.style.display = "block"; a.innerText = "Bağlantı hatası."; }
     finally { b.disabled = false; b.innerText = "📅 Programı Güncelle / Yeniden Oluştur"; }
 }
 
 async function videoAnalizEt() {
-    const b = document.getElementById("videoBtn"), a = document.getElementById("videoAlani"), u = document.getElementById("youtubeUrl").value;
+    var b = document.getElementById("videoBtn"), a = document.getElementById("videoAlani"), u = document.getElementById("youtubeUrl").value;
     if (!u) return alert("Lütfen YouTube linki yapıştırın.");
     b.disabled = true; b.innerText = "⏳ Video Analiz Ediliyor...";
     try {
-        const res = await fetch("/video-analiz", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({url: u, tip: document.getElementById("analizTipi").value}) });
-        const d = await res.json(); a.style.display = "block"; a.innerText = d.analiz || ("Hata: " + d.hata); formulleriCiz();
+        var res = await fetch("/video-analiz", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({url: u, tip: document.getElementById("analizTipi").value}) });
+        var d = await res.json(); a.style.display = "block"; a.innerText = d.analiz || ("Hata: " + d.hata); formulleriCiz();
     } catch (e) { a.style.display = "block"; a.innerText = "Bağlantı hatası."; }
     finally { b.disabled = false; b.innerText = "▶️ Videoyu Analiz Et ve Özetle"; }
 }
