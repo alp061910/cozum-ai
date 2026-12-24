@@ -153,36 +153,47 @@
 
 <script>
 // Arayüz Elemanlarını Oluştur
-document.getElementById('soruPanel').innerHTML = [
-    '<form id="soruForm" method="POST" enctype="multipart/form-data">',
-    '<textarea name="soru" class="f-control" style="height:85px;resize:vertical;font-size:15px;" placeholder="Denklemi yaz veya aşağıdan test kitabının fotoğrafını çek..."></textarea>',
-    '<label class="cam-btn" for="resimInput"><span id="durumYazisi">📐 Soru Fotoğrafı Çek / Galeriden Seç</span></label>',
-    '<input type="file" id="resimInput" name="resim" accept="image/*" style="display:none;">',
-    '<img id="onizleme" class="preview-box" alt="Soru Önizleme">',
-    '<button type="submit" id="gonderBtn" class="submit-btn">⚡ Hızlı Analiz Et ve Çöz</button>',
-    '</form>'
-].join('');
+const medyaKonteyner = document.getElementById('medyaKonteyner');
+const resimInput = document.createElement('input');
+resimInput.type = 'file';
+resimInput.id = 'resimInput';
+resimInput.name = 'resim';
+resimInput.accept = 'image/*';
+resimInput.style.display = 'none';
 
-document.getElementById('programPanel').innerHTML = [
-    '<div class="grid-2 form-group">',
-    '<div><span class="form-label">Sınav Türü</span><select id="sinavTuru" class="f-control"><option>TYT Matematik</option><option>AYT Matematik</option><option>Geometri</option><option>LGS Matematik</option></select></div>',
-    '<div><span class="form-label">Günlük Çalışma Süresi</span><select id="calismaSaati" class="f-control"><option>1.5 Saat</option><option selected>2.5 Saat</option><option>4 Saat</option><option>5+ Saat</option></select></div>',
-    '</div>',
-    '<div class="form-group"><span class="form-label">Mevcut Netin & Eksik Konuların</span><input type="text" id="eksikKonular" class="f-control" placeholder="Örn: 15 net yapıyorum; Fonksiyonlar ve Üçgenler eksik..."></div>',
-    '<button type="button" id="programBtn" class="submit-btn purple-btn" onclick="programOlustur()">📅 Bana Özel Haftalık Program Oluştur</button>'
-].join('');
+const onizleme = document.createElement('img');
+onizleme.id = 'onizleme';
+onizleme.alt = 'Soru Önizleme';
+onizleme.className = 'preview-box';
 
-document.getElementById('videoPanel').innerHTML = [
-    '<div class="form-group"><span class="form-label">YouTube Ders / Konu Anlatım Videosu Linki</span><input type="url" id="youtubeUrl" class="f-control" placeholder="https://youtube.com..."></div>',
-    '<div class="form-group"><span class="form-label">Ne Çıkarılsın?</span><select id="analizTipi" class="f-control"><option value="ozet">📌 Konu Özeti + Kritik Formüller + Sınav Tüyoları</option><option value="soru">📝 Videodan 3 Adet Mini Test Sorusu Üret</option></select></div>',
-    '<button type="button" id="videoBtn" class="submit-btn red-btn" onclick="videoAnalizEt()">▶️ Videoyu Analiz Et ve Özetle</button>'
-].join('');
+medyaKonteyner.appendChild(resimInput);
+medyaKonteyner.appendChild(onizleme);
+
+const pPanel = document.getElementById('programPanel');
+if (pPanel) {
+    pPanel.innerHTML = 
+        '<div class="grid-2 form-group">' +
+            '<div><span class="form-label">Sınav Türü</span><select id="sinavTuru" class="f-control"><option>TYT Matematik</option><option>AYT Matematik</option><option>Geometri</option><option>LGS Matematik</option></select></div>' +
+            '<div><span class="form-label">Günlük Süre</span><select id="calismaSaati" class="f-control"><option>1.5 Saat</option><option selected>2.5 Saat</option><option>4 Saat</option><option>5+ Saat</option></select></div>' +
+        '</div>' +
+        '<div class="form-group"><span class="form-label">Mevcut Netin & Eksik Konuların</span><input type="text" id="eksikKonular" class="f-control" placeholder="Örn: 15 net yapıyorum, Fonksiyonlar ve Üçgenler eksik..."></div>' +
+        '<button type="button" id="programBtn" class="submit-btn purple-btn" onclick="programOlustur()">📅 Bana Özel Haftalık Program Oluştur</button>';
+}
+
+const vPanel = document.getElementById('videoPanel');
+if (vPanel) {
+    vPanel.innerHTML = 
+        '<div class="form-group"><span class="form-label">YouTube Ders Videosu Linki</span><input type="url" id="youtubeUrl" class="f-control" placeholder="https://youtube.com..."></div>' +
+        '<div class="form-group"><span class="form-label">Ne Çıkarılsın?</span><select id="analizTipi" class="f-control"><option value="ozet">📌 Konu Özeti + Kritik Formüller + Sınav Tüyoları</option><option value="soru">📝 Videodan 3 Adet Mini Test Sorusu Üret</option></select></div>' +
+        '<button type="button" id="videoBtn" class="submit-btn red-btn" onclick="videoAnalizEt()">▶️ Videoyu Analiz Et ve Özetle</button>';
+}
 
 function sekmeAc(tabId, btn) {
     document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
     document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
-    document.getElementById(tabId).classList.add('active');
-    btn.classList.add('active');
+    const hedef = document.getElementById(tabId);
+    if (hedef) hedef.classList.add('active');
+    if (btn) btn.classList.add('active');
 }
 
 function formulleriCiz() {
@@ -194,20 +205,17 @@ function formulleriCiz() {
     }
 }
 
-const resimInput = document.getElementById('resimInput');
-const durumYazisi = document.getElementById('durumYazisi');
-const onizleme = document.getElementById('onizleme');
-
 resimInput.addEventListener('change', function(e) {
     const dosya = e.target.files[0];
     if (!dosya) return;
+    const durumYazisi = document.getElementById('durumYazisi');
     durumYazisi.innerText = "⚡ Fotoğraf optimize ediliyor...";
     const reader = new FileReader();
     reader.onload = function(event) {
         const img = new Image();
         img.onload = function() {
             const canvas = document.createElement('canvas');
-            const MAX_WIDTH = 900;
+            const MAX_WIDTH = 760;
             let width = img.width, height = img.height;
             if (width > MAX_WIDTH) { height *= MAX_WIDTH / width; width = MAX_WIDTH; }
             canvas.width = width; canvas.height = height;
@@ -220,17 +228,20 @@ resimInput.addEventListener('change', function(e) {
                 onizleme.src = URL.createObjectURL(blob);
                 onizleme.style.display = "block";
                 durumYazisi.innerText = "✅ Soru Görseli Hazır (Değiştirmek için dokun)";
-            }, "image/jpeg", 0.80);
+            }, "image/jpeg", 0.72);
         };
         img.src = event.target.result;
     };
     reader.readAsDataURL(dosya);
 });
 
-document.getElementById('soruForm').addEventListener('submit', function() {
-    const btn = document.getElementById('gonderBtn');
-    btn.disabled = true; btn.innerText = "⚡ Çözüm Hesaplanıyor...";
-});
+const soruForm = document.getElementById('soruForm');
+if (soruForm) {
+    soruForm.addEventListener('submit', function() {
+        const btn = document.getElementById('gonderBtn');
+        btn.disabled = true; btn.innerText = "⚡ Çözüm Hesaplanıyor...";
+    });
+}
 
 async function benzerUret() {
     const btn = document.getElementById('ikizBtn'), alan = document.getElementById('ikizAlani');
