@@ -26,10 +26,11 @@
     <form method="POST" enctype="multipart/form-data">
         <textarea name="soru" placeholder="Soruyu yaz veya aşağıdan kamerayla çek...">{{ son_soru }}</textarea>
         
-        <label class="cam-btn">
-            📸 Kamera ile Soru Çek / Galeri
-            <input type="file" name="resim" accept="image/*" capture="environment" onchange="this.parentElement.innerText='✅ Fotoğraf Seçildi'">
+                <label class="cam-btn">
+            <span id="durum-yazisi">📸 Kamera ile Soru Çek / Galeri</span>
+            <input type="file" name="resim" accept="image/*" onchange="document.getElementById('durum-yazisi').innerText = '✅ Fotoğraf Seçildi: ' + this.files[0].name">
         </label>
+
 
         <button type="submit" class="submit-btn">Analiz Et ve Çöz</button>
     </form>
