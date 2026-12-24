@@ -4,13 +4,13 @@ from flask import Flask, render_template, request, jsonify
 from groq import Groq
 
 app = Flask(__name__)
+app.config['MAX_CONTENT_LENGTH'] = 25 * 1024 * 1024  # 25 MB limit
 
-# Groq'tan aldığın gsk_... ile başlayan ücretsiz anahtarı buraya yapıştır
 API_KEY = os.environ.get("GROQ_API_KEY")
 client = Groq(api_key=API_KEY)
 
 SISTEM_TALIMATI = """
-Sen Türkiye'deki YKS ve LGS müfredatına hakim uzman bir sınav koçusun. 
+Sen Türkiye'deki YKS ve LGS müfredatına hakim uzman bir sınav koçusun.
 Sana gönderilen soruyu şu 3 net başlık altında yanıtla (gereksiz laf kalabalığı yapma):
 1. 💡 İPUCU: Çözüme götüren ilk adımı veya formülü söyle (cevabı direkt verme).
 2. ⚠️ DİKKAT TUZAĞI: Öğrencilerin bu soru tipinde en sık yaptığı hatayı 1 cümleyle uyar.
@@ -26,46 +26,50 @@ def index():
     if request.method == "POST":
         soru_metni = request.form.get("soru", "").strip()
         soru_resmi = request.files.get("resim")
-        mesaj_icerigi = [{"type": "text", "text": SISTEM_TALIMATI + "\n\nSoru: " + soru_metni}]
-        model_adi = "llama-3.3-70b-versatile"
+        resim_var = soru_resmi and soru_resmi.filename != ""
 
-        if soru_resmi and soru_resmi.filename != "":
+        if not soru_metni and not resim_var:
+            hata = "Lütfen bir soru yazın veya fotoğraf yükleyin."
+        else:
             try:
-                resim_verisi = base64.b64encode(soru_resmi.read()).decode("utf-8")
-                mime_tipi = soru_resmi.mimetype or "image/jpeg"
-                mesaj_icerigi.append({
-                    "type": "image_url",
-                    "image_url": {"url": f"data:{mime_tipi};base64,{resim_verisi}"}
-                })
-                model_adi = "meta-llama/llama-4-scout-17b-16e-instruct"
-            except Exception:
-                hata = "Görsel okunamadı."
+                icerik = [{"type": "text", "text": SISTEM_TALIMATI + "\n\nSoru: " + (soru_metni if soru_metni else "Görseldeki soruyu çöz.")}]
 
-        if not soru_metni and (not soru_resmi or soru_resmi.filename == ""):
-            hata = "Soru yaz veya fotoğraf çek."
-        elif not hata:
-            try:
+                if resim_var:
+                    resim_bytes = soru_resmi.read()
+                    resim_b64 = base64.b64encode(resim_bytes).decode("utf-8")
+                    mime = soru_resmi.mimetype or "image/jpeg"
+                    icerik.append({
+                        "type": "image_url",
+                        "image_url": {"url": f"data:{mime};base64,{resim_b64}"}
+                    })
+
                 response = client.chat.completions.create(
-                    model=model_adi,
-                    messages=[{"role": "user", "content": mesaj_icerigi}]
+                    model="qwen/qwen3.8-27b",
+                    messages=[{"role": "user", "content": icerik}],
+                    temperature=0.3
                 )
                 cevap = response.choices[0].message.content
+
             except Exception as e:
-                hata = f"Hata: {str(e)}"
+                hata = f"Bir sorun oluştu: {str(e)}"
 
     return render_template("index.html", cevap=cevap, hata=hata, son_soru=soru_metni)
 
-@app.route("/benzer-soru", methods=["POST"])
-def benzer_soru():
-    data = request.json
-    onceki_cozum = data.get("cozum", "")
-    prompt = f"Aşağıdaki çözüme ve kazanıma birebir uygun, sayıları/senaryosu değiştirilmiş YENİ bir çoktan seçmeli (A,B,C,D,E) pratik sorusu yaz. Cevabı en alta gizli şekilde ekle:\n\n{onceki_cozum}"
-    
-    response = client.chat.completions.create(
-        model="llama-3.3-70b-versatile",
-        messages=[{"role": "user", "content": prompt}]
-    )
-    return jsonify({"yeni_soru": response.choices[0].message.content})
+@app.route("/ikiz-soru", methods=["POST"])
+def ikiz_soru():
+    try:
+        veri = request.get_json()
+        onceki_cozum = veri.get("cozum", "")
+        prompt = f"Aşağıdaki çözülen sorunun kazanımına ve zorluk seviyesine birebir uygun, sayıları/kurgusu değiştirilmiş 1 adet YENİ (ikiz) soru yaz ve en altına kısa çözümünü ekle:\n\n{onceki_cozum}"
+        
+        response = client.chat.completions.create(
+            model="qwen/qwen3.8-27b",
+            messages=[{"role": "user", "content": prompt}],
+            temperature=0.5
+        )
+        return jsonify({"ikiz": response.choices[0].message.content})
+    except Exception as e:
+        return jsonify({"hata": str(e)}), 500
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))
+    app.run(host="0.0.0.0", port=5000)

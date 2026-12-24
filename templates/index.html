@@ -2,20 +2,23 @@
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ÇözümAI - Akıllı Sınav Koçu</title>
     <style>
-        body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 15px; }
-        .app { max-width: 500px; margin: auto; }
-        h1 { text-align: center; color: #38bdf8; margin: 10px 0 5px; font-size: 26px; }
+        body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; }
+        .app { max-width: 540px; margin: auto; }
+        h1 { text-align: center; color: #38bdf8; margin: 10px 0 5px; font-size: 28px; }
         .tag { text-align: center; font-size: 13px; color: #94a3b8; margin-bottom: 20px; }
-        textarea { width: 100%; height: 90px; background: #1e293b; color: white; border: 1px solid #334155; border-radius: 12px; padding: 12px; box-sizing: border-box; font-size: 15px; }
-        .cam-btn { display: block; background: #1e293b; border: 2px dashed #38bdf8; color: #38bdf8; text-align: center; padding: 15px; border-radius: 12px; margin: 12px 0; font-weight: bold; cursor: pointer; }
+        textarea { width: 100%; height: 90px; background: #1e293b; color: white; border: 1px solid #334155; border-radius: 10px; padding: 12px; box-sizing: border-box; font-size: 15px; resize: vertical; }
+        .cam-btn { display: block; background: #1e293b; border: 2px dashed #38bdf8; color: #38bdf8; text-align: center; padding: 16px; border-radius: 10px; margin: 12px 0; cursor: pointer; font-weight: 600; transition: 0.2s; }
+        .cam-btn:hover { background: #172554; }
         input[type="file"] { display: none; }
-        .submit-btn { width: 100%; padding: 15px; background: #0284c7; color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; }
-        .card { background: #1e293b; padding: 18px; border-radius: 12px; margin-top: 20px; line-height: 1.6; white-space: pre-wrap; border-left: 4px solid #38bdf8; }
-        .twin-btn { width: 100%; padding: 12px; background: #10b981; color: #064e3b; border: none; border-radius: 10px; font-weight: bold; margin-top: 12px; cursor: pointer; font-size: 15px; }
-        .error { background: #7f1d1d; padding: 12px; border-radius: 10px; margin-top: 15px; }
+        #onizleme { max-width: 100%; max-height: 220px; display: none; margin: 10px auto; border-radius: 8px; border: 1px solid #334155; }
+        .submit-btn { width: 100%; padding: 15px; background: #0284c7; color: white; border: none; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; }
+        .submit-btn:disabled { background: #475569; cursor: not-allowed; }
+        .card { background: #1e293b; padding: 18px; border-radius: 12px; margin-top: 20px; line-height: 1.6; white-space: pre-wrap; border: 1px solid #334155; }
+        .twin-btn { width: 100%; padding: 13px; background: #10b981; color: #064e3b; border: none; border-radius: 10px; font-weight: bold; font-size: 15px; margin-top: 12px; cursor: pointer; }
+        .error { background: #7f1d1d; color: #fecaca; padding: 14px; border-radius: 10px; margin-top: 15px; border: 1px solid #ef4444; }
     </style>
 </head>
 <body>
@@ -23,41 +26,104 @@
     <h1>ÇözümAI</h1>
     <div class="tag">İpucu • Tuzak Analizi • İkiz Soru Üretici</div>
 
-    <form method="POST" enctype="multipart/form-data">
+    <form id="soruForm" method="POST" enctype="multipart/form-data">
         <textarea name="soru" placeholder="Soruyu yaz veya aşağıdan kamerayla çek...">{{ son_soru }}</textarea>
-        
-                <label class="cam-btn">
-            <span id="durum-yazisi">📸 Kamera ile Soru Çek / Galeri</span>
-            <input type="file" name="resim" accept="image/*" onchange="document.getElementById('durum-yazisi').innerText = '✅ Fotoğraf Seçildi: ' + this.files[0].name">
+
+        <label class="cam-btn" for="resimInput">
+            <span id="durumYazisi">📸 Kamera ile Soru Çek / Galeri</span>
         </label>
+        <input type="file" id="resimInput" name="resim" accept="image/*">
+        <img id="onizleme" alt="Seçilen Soru">
 
-
-        <button type="submit" class="submit-btn">Analiz Et ve Çöz</button>
+        <button type="submit" id="gonderBtn" class="submit-btn">Analiz Et ve Çöz</button>
     </form>
 
-    {% if hata %}<div class="error">{{ hata }}</div>{% endif %}
+    {% if hata %}
+        <div class="error">{{ hata }}</div>
+    {% endif %}
 
     {% if cevap %}
         <div class="card" id="cozumMetni">{{ cevap }}</div>
-        <button class="twin-btn" onclick="benzerUret()">🔄 Bu Sorunun İkizini Üret (Kendini Dene)</button>
-        <div class="card" id="ikizKutu" style="display:none; border-color:#10b981;"></div>
+        <button type="button" class="twin-btn" id="ikizBtn" onclick="benzerUret()">🎯 Bu Sorunun İkizini Üret (Kendini Dene)</button>
+        <div class="card" id="ikizAlani" style="display:none; border-color: #10b981;"></div>
     {% endif %}
 </div>
 
 <script>
+const resimInput = document.getElementById('resimInput');
+const durumYazisi = document.getElementById('durumYazisi');
+const onizleme = document.getElementById('onizleme');
+const soruForm = document.getElementById('soruForm');
+const gonderBtn = document.getElementById('gonderBtn');
+
+resimInput.addEventListener('change', function(e) {
+    const dosya = e.target.files[0];
+    if (!dosya) return;
+
+    durumYazisi.innerText = "⏳ Fotoğraf hazırlanıyor...";
+    const reader = new FileReader();
+    reader.onload = function(event) {
+        const img = new Image();
+        img.onload = function() {
+            const canvas = document.createElement('canvas');
+            const MAX_WIDTH = 1200;
+            let width = img.width;
+            let height = img.height;
+
+            if (width > MAX_WIDTH) {
+                height *= MAX_WIDTH / width;
+                width = MAX_WIDTH;
+            }
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+
+            canvas.toBlob(function(blob) {
+                const yeniDosya = new File([blob], "soru.jpg", { type: "image/jpeg" });
+                const dataTransfer = new DataTransfer();
+                dataTransfer.items.add(yeniDosya);
+                resimInput.files = dataTransfer.files;
+
+                onizleme.src = URL.createObjectURL(blob);
+                onizleme.style.display = "block";
+                durumYazisi.innerText = "✅ Fotoğraf Hazır (Değiştirmek için dokun)";
+            }, "image/jpeg", 0.85);
+        };
+        img.src = event.target.result;
+    };
+    reader.readAsDataURL(dosya);
+});
+
+soruForm.addEventListener('submit', function() {
+    gonderBtn.disabled = true;
+    gonderBtn.innerText = "⏳ Soru Çözülüyor, Bekleyin...";
+});
+
 async function benzerUret() {
-    const kutu = document.getElementById("ikizKutu");
-    const cozum = document.getElementById("cozumMetni").innerText;
-    kutu.style.display = "block";
-    kutu.innerText = "⏳ Aynı kazanımdan yeni soru hazırlanıyor...";
-    
-    const res = await fetch("/benzer-soru", {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({cozum: cozum})
-    });
-    const data = await res.json();
-    kutu.innerText = data.yeni_soru;
+    const btn = document.getElementById('ikizBtn');
+    const alan = document.getElementById('ikizAlani');
+    const cozum = document.getElementById('cozumMetni').innerText;
+
+    btn.disabled = true;
+    btn.innerText = "⏳ İkiz Soru Hazırlanıyor...";
+
+    try {
+        const res = await fetch('/ikiz-soru', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ cozum: cozum })
+        });
+        const data = await res.json();
+        alan.style.display = "block";
+        alan.innerText = data.ikiz || ("Hata: " + data.hata);
+    } catch (err) {
+        alan.style.display = "block";
+        alan.innerText = "Bağlantı hatası oluştu.";
+    } finally {
+        btn.disabled = false;
+        btn.innerText = "🎯 Yeni Bir İkiz Soru Daha Üret";
+    }
 }
 </script>
 </body>
